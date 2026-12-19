@@ -1,13 +1,14 @@
 /*
 Programmed by: Marcus Timothy V. Ramos [12313408], Jon Regan S. Choa [12306282]
-Last modified: Mar. 16, 2025; 10:07PM
-Version: 2.3 (Update to the next version)
+Last modified: Mar. 17, 2025; 01:47PM
+Version: 2.4 (Update to the next version)
 */
 
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h> //for system("cls");
 #include <conio.h> //for getch();
+#include <time.h> //for date for name of file
 
 #define MAX_PASSENGERS 13
 #define MAX_TRIPS 20
@@ -81,7 +82,8 @@ Text files
 
 Ver. 2.3 Patch Notes:
 1. Changed the UI for Arrows Personnel Menu
-2. Added the files after encoding passenger information (name of file must be changed)
+2. Added the files after encoding passenger information 
+3. Name of file is now dependent of the date
 
 Schedule:
 1. Finish Arrows Express Personnel Features after HOE#2
@@ -603,7 +605,7 @@ void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tri
         for (j = 0; j < MAX_PASSENGERS; j++) {
             if (strcmp(trips[i][j].name.laName, lName) == 0){
 				count++;                
-                printf("\nPassenger %d: %s %c. %s in Trip Number %s.", count, trips[i][j].name.fName, trips[i][j].name.mIni, trips[i][j].name.laName, tripNo[i]);
+                printf("\nPassenger %d: %s %c. %s in Trip Number %s.\n", count, trips[i][j].name.fName, trips[i][j].name.mIni, trips[i][j].name.laName, tripNo[i]);
             	found = 1;
             	// Displays passenger name along with trip number
             }
@@ -627,10 +629,10 @@ int apmValidEntry(String5 tripNoEntry, String5 tripNo[]) {
         scanf("%s", tripNoEntry);
         searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
 
-        if (searchresult -1) 
+        if (searchresult == -1) 
             printf("Invalid trip number. Please try again: ");
 
-    } while(searchresult -1);
+    } while(searchresult == -1);
 
     return searchresult;
 }
@@ -663,6 +665,63 @@ int main() {
     struct embarkationCard trips[MAX_TRIPS][MAX_PASSENGERS]; //= {0}; - causes a warning
 
     FILE *trip;
+
+    // initializing elements for file name----------------------------------------------------------------/
+
+    char nameofFile[20];
+    
+    time_t t = time(NULL);
+    struct tm *date = localtime(&t);  // from <time.h>
+
+	int day, month, year;
+	int d1, d2, m1, m2, y1, y2, y3, y4;
+	char c1, c2, c3, c4, c5, c6, c7, c8;
+
+    day = date->tm_mday;
+	month = date->tm_mon + 1;       // assigning variables to date, month and year
+	year = date->tm_year + 1900;
+    //----------------------------------------------------------------------------------------------------/
+    d1 = day / 10;
+	d2 = day % 10;
+
+	m1 = month / 10;
+	m2 = month % 10;                // extracting each digit
+
+	y1 = year / 1000;
+	y2 = year / 100 % 10;
+	y3 = year / 10 % 100;
+	y4 = year % 10;
+    //----------------------------------------------------------------------------------------------------/
+    c1 = d1 + 48;
+	c2 = d2 + 48;
+	c3 = m1 + 48;
+	c4 = m2 + 48;                   // converting each digit into char
+	c5 = y1 + 48;
+	c6 = y2 + 48;
+	c7 = y3 + 48;
+	c8 = y4 + 48;
+    //----------------------------------------------------------------------------------------------------/
+    nameofFile[0] = 'T';
+	nameofFile[1] = 'r';
+	nameofFile[2] = 'i';
+	nameofFile[3] = 'p';
+	nameofFile[4] = '-';
+	nameofFile[5] = c1;
+	nameofFile[6] = c2;
+	nameofFile[7] = '-';
+	nameofFile[8] = c3;
+	nameofFile[9] = c4;
+	nameofFile[10] = '-';              //assigning each character to array nameofFile
+	nameofFile[11] = c5;
+	nameofFile[12] = c6;
+	nameofFile[13] = c7;
+	nameofFile[14] = c8;
+	nameofFile[15] = '.';
+	nameofFile[16] = 't';
+	nameofFile[17] = 'x';
+	nameofFile[18] = 't';
+	nameofFile[19] = '\0';
+    //----------------------------------------------------------------------------------------------------/
 
     printf("\nWelcome to the De La Salle University Arrows Express Line Embarkation System!\n\n");
 
@@ -706,7 +765,7 @@ int main() {
                         trips[searchresult][i].dropoffNum = dropoffPoint;
                         stored = 1;
                         
-                        trip = fopen("Trip-dd-mm-yyyy.txt", "a");
+                        trip = fopen(nameofFile, "a");
                         
                         fprintf(trip, "Trip Number: %s\n", tripNoEntry);
                         fprintf(trip, "Embarkation Point: ____\n");
