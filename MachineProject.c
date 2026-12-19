@@ -1,11 +1,13 @@
 /*
 Programmed by: Marcus Timothy V. Ramos [12313408], Jon Regan S. Choa [12306282]
-Last modified: Mar. 17, 2025; 03:18PM
-Version: 2.4 (Update to the next version)
+Last modified: Mar. 20, 2025; 12:28PM
+Version: 2.5 (Update to the next version)
+
+
 
   Notes:
-Arrows Express Personnel Features is 80% complete
-- Option 4 and 6 is still unavailable
+Arrows Express Personnel Features is 85% complete
+- Option 6 is still unavailable
 - special shuttle (worst case scenario) is still unavailable
 - option 3 in main menu should not end the program but rather end the day (fix this on the 3rd week)
 
@@ -22,10 +24,13 @@ Ver. 2.3 Patch Notes:
 
 Ver. 2.4
  - FIxed the view passenger info bug where it goes to the bottom
+
+Ver 2.5
+Load passenger is now complete, just make a text file with the details (load.txt)
+
 To do:
-- apm option 4, 6. Option 7 needs to save current info to a text file 
+- apm option , 6. Option 7 needs to save current info to a text file 
 - special shuttle
-- text files
 - option 3 on main menu should end the day
 
 Schedule:
@@ -572,10 +577,63 @@ void viewPassengerInfo(struct embarkationCard trip[], String5 tripNoEntry){
     getch();
 }
 
-void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNoEntry, char *nameofFile){
+void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], int *priorityNo, String50 lName, String50 fName1, String50 fName2, char *midIni, int *idNo, int *dropoffPoint){
+	
+    int searchresult;
+    int i;
+    String5 tripNoEntry;
+    String50 tempEmbarkation; 
+    int seatFound = 0; 
+    
+	FILE *trip;
+    trip = fopen("load.txt", "r");
 
+    if (trip == NULL){
+        printf("Error opening file!\n");
+    } 
+    
+	else{
+		
+        fscanf(trip, "%s", tripNoEntry);  
+        fscanf(trip, " %[^\n]", tempEmbarkation);  
+        fscanf(trip, "%s %s %c. %s", fName1, fName2, midIni, lName);  
+        fscanf(trip, "%d", idNo);     
+        fscanf(trip, "%d", priorityNo);  
+        fscanf(trip, "%d", dropoffPoint); 
 
+        fclose(trip);
+    
+    	strcat(fName1, " ");
+      	strcat(fName1, fName2);
+       
+        searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
+        if (searchresult == -1){
+            printf("Error: Invalid trip number in load.txt\n");
+        } 
+		
+		else{
+            for (i = 0; i < MAX_PASSENGERS; i++){
+                if (trips[searchresult][i].idNum == 0 && seatFound == 0){ 
+                    trips[searchresult][i].priorityNum = *priorityNo;
+                    strcpy(trips[searchresult][i].name.fName, fName1);
+                    trips[searchresult][i].name.mIni = *midIni;
+                    strcpy(trips[searchresult][i].name.laName, lName);
+                    trips[searchresult][i].idNum = *idNo;
+                    trips[searchresult][i].dropoffNum = *dropoffPoint;
+                    seatFound = 1; 
+                }
+            }
+
+            if (!seatFound){
+                printf("Error: No available seats for trip %s\n", tripNoEntry);
+            }
+        }
+    }
 }
+
+
+
+
 
 void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String50 lName) {
    
@@ -808,7 +866,7 @@ int main() {
 
                 case 4:
                     system("cls");
-                    loadPassenger(trips, tripNoEntry, nameofFile);
+                    loadPassenger(trips, tripNo, &priorityNo, lName, fName1, fName2, &midIni, &idNo, &dropoffPoint);
                     break;
 
                 case 5:
