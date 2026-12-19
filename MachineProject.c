@@ -1,7 +1,36 @@
 /*
 Programmed by: Marcus Timothy V. Ramos [12313408], Jon Regan S. Choa [12306282]
-Last modified: Mar. 17, 2025; 01:47PM
+Last modified: Mar. 17, 2025; 03:18PM
 Version: 2.4 (Update to the next version)
+
+  Notes:
+- Arrows Express Personnel Features is 80% complete
+- Option 4 and 6 is still unavailable
+- special shuttle (worst case scenario) is still unavailable
+- option 3 in main menu should not end the program but rather end the day (fix this on the 3rd week)
+- Passenger Features is 95% complete
+- missing are some text files (in aarows personnel menu) and special shuttle assignment
+- Priority levels most likely implemented (finalize this on the 3rd week)
+- ALL invalid inputs are now fixed (can still test just to be sure)
+- Feature for both types is still unavailable (notification if the trip is full) (do this on the 3rd week)
+
+Ver. 2.3 Patch Notes:
+1. Changed the UI for Arrows Personnel Menu
+2. Added the files after encoding passenger information 
+3. Name of file is now dependent of the date
+
+Ver. 2.4
+ - FIxed the view passenger info bug where it goes to the bottom
+To do:
+- apm option 4, 6. Option 7 needs to save current info to a text file 
+- special shuttle
+- text files
+- option 3 on main menu should end the day
+
+Schedule:
+1. Finish Arrows Express Personnel Features after HOE#2
+2. Finish Feature for both types and fixing of other features on the 3rd week (can do bonus feature if there's extra time)
+3. Do some finishing touches, testing, debugging, adding comments, and making of the test script on the 4th and final week
 */
 
 #include <stdio.h>
@@ -29,66 +58,6 @@ struct embarkationCard {
     int idNum;
     int dropoffNum;
 };
-
-/*Notes:
-
-- in view passenger count, X moves downward after using the other features and then coming back to 1 in Arrows Personnel Express
-
-
-- Arrows Express Personnel Features is 80% complete
-- Option 4 and 6 is still unavailable
-
-- special shuttle (worst case scenario) is still unavailable
-- option 3 in main menu should not end the program but rather end the day (fix this on the 3rd week)
-- Passenger Features is 95% complete
-- missing are some text files (in aarows personnel menu) and special shuttle assignment
-- Priority levels most likely implemented (finalize this on the 3rd week)
-- ALL invalid inputs are now fixed (can still test just to be sure)
-
-- to test each information inputted, can use these codes (Note: put these before i++; and make sure to 
-    comment out system("cls"); before using the codes, and change the name according to trip number)
-
-    printf("\n");
-    printf("Final in struct (For AE101 only):\n");
-    printf("Priority Number: %d\n", tripAE101[i].priorityNum);
-    printf("Name: %s %c. %s\n", tripAE101[i].name.fName, tripAE101[i].name.mIni, tripAE101[i].name.laName);
-    printf("ID Number: %d\n", tripAE101[i].idNum);
-    printf("Drop-off Point: %d\n\n", tripAE101[i].dropoffNum);
-
-- Feature for both types is still unavailable (notification if the trip is full) (do this on the 3rd week)
-
-
-Changes:
-1. Added View passenger count function
-2. Initialized the embarkationCard structures in main (they were uninitialized)
-3. Added define MAX_PASSENGERS 13, define MAX_TRIPS 20, adjusted values accordingly
-4. Redid the passenger insertion in main with a stored boolean value in order to kill the loop
-5. Added view passenger information
-1.2
-6. Change arrows personnel to switch function instead of if else
-7. Added search Passenger by last name
-8. Converted the embarkationCard structure to involve 2D ARRAY
-	- this means that searchresult is now in a 2d array so that there won't need to be 20 conditional statements,
-	thats too tedious. So tje trip number is now based on the search result. embarkationCard trip[searchresult][passenger]
-	In the main function
-	ugh i'm too tired, stayed up until 3 or 4 am to do num. 8 LOL
-Suggestions:
-
-To do: 
-Load passenger via text file
-Load recent trip file (view only)
-Text files
-
-Ver. 2.3 Patch Notes:
-1. Changed the UI for Arrows Personnel Menu
-2. Added the files after encoding passenger information 
-3. Name of file is now dependent of the date
-
-Schedule:
-1. Finish Arrows Express Personnel Features after HOE#2
-2. Finish Feature for both types and fixing of other features on the 3rd week (can do bonus feature if there's extra time)
-3. Do some finishing touches, testing, debugging, adding comments, and making of the test script on the 4th and final week
-*/
 
 int displayDropOffPoint4() {
     int readEntry, dropoffPoint;
@@ -420,8 +389,8 @@ int displayArrowsPersonnelMenu() {
     printf("3 - View Passenger Information\n");
     printf("4 - Load Passenger(Single Passenger)\n");
     printf("5 - Search Passenger\n");
-    printf("6 - Load Recent Trip File for Viewing\n");
-    printf("7 - Back to Main Menu\n");
+    printf("6 - Load Recent Trip File (for viewing only)\n");
+    printf("7 - Exit Program\n");
     printf("Select an Option: ");
     do {
         readEntry = scanf("%d", &choice);
@@ -519,8 +488,8 @@ void viewDropoffPoint(struct embarkationCard trips[][MAX_PASSENGERS], String5 tr
     int dropOffCount[5] = {0};  // dropOffCount[0] won't be used because they start at 1 (trips[searchresult][i].dropoffNum)
     int i;
     
-    for (i = 0; i < MAX_PASSENGERS; i++) {
-        if (trips[searchresult][i].idNum != 0) {
+    for (i = 0; i < MAX_PASSENGERS; i++){
+        if (trips[searchresult][i].idNum != 0){
             dropOffCount[trips[searchresult][i].dropoffNum]++;
         }
     }
@@ -533,7 +502,7 @@ void viewDropoffPoint(struct embarkationCard trips[][MAX_PASSENGERS], String5 tr
         printf("2. Phase 5, San Jose Village: %d passengers\n", dropOffCount[2]);
         printf("3. Milagros Del Rosario (MRR) Building - East Canopy: %d passengers\n", dropOffCount[3]);
     } 
-    else if (searchresult == 1 || searchresult == 3 || searchresult == 5 || searchresult == 7){
+    else if (searchresult == 1 || searchresult == 3 || searchresult == 5 || searchresult == 7 /* or special shuttle*/){
         printf("1. Laguna Blvd. Guard House: %d passengers\n", dropOffCount[1]);
         printf("2. Milagros Del Rosario (MRR) Building - East Canopy: %d passengers\n", dropOffCount[2]);
     } 
@@ -543,7 +512,7 @@ void viewDropoffPoint(struct embarkationCard trips[][MAX_PASSENGERS], String5 tr
         printf("3. Gate 2: North Gate (HSSH): %d passengers\n", dropOffCount[3]);
         printf("4. Gate 1: South Gate (LS Building Entrance): %d passengers\n", dropOffCount[4]);
     } 
-    else if (searchresult == 11 || searchresult == 13 || searchresult == 15 || searchresult == 17 || searchresult == 19) {
+    else{
         printf("1. College of St. Benilde (CSB) along Taft Avenue: %d passengers\n", dropOffCount[1]);
         printf("2. Gate 4: Gokongwei Gate: %d passengers\n", dropOffCount[2]);
         printf("3. Gate 2: North Gate (HSSH): %d passengers\n", dropOffCount[3]);
@@ -556,41 +525,51 @@ void viewDropoffPoint(struct embarkationCard trips[][MAX_PASSENGERS], String5 tr
 }
 
 void viewPassengerInfo(struct embarkationCard trip[], String5 tripNoEntry){
-
-	int i;
-	int j; 	
+	
+    int i;
+	int j;
 	int count = 0;
 	int notEmpty = 0;
-	struct embarkationCard temp;
-	
-	// Bubble Sort Algo for priority number (highest to lowest)
-	for (i = 0; i < MAX_PASSENGERS; i++){
-		for (j = 0; j < MAX_PASSENGERS - i - 1; j++){
-			if (trip[j].priorityNum > trip[j + 1].priorityNum){
-				temp = trip[j];
-				trip[j] = trip[j + 1];
-				trip[j + 1] = temp;
-			}
-		}
-	}
-	
-	printf("\nCurrent Passengers in %s:\n", tripNoEntry);
-	
-	for (i = 0; i < MAX_PASSENGERS; i++){
-    if (trip[i].idNum != 0){
-    	count++;
-        printf("Passnger %d: %s %c. %s (ID No: %d, Priority No: %d)\n", count, trip[i].name.fName, trip[i].name.mIni, trip[i].name.laName, trip[i].idNum, trip[i].priorityNum);
-        notEmpty = 1;
-        // Displays the name, ID number, priority number
-    }
-}
-	if (!notEmpty) // Empty
-    	printf("There are no passengers yet!\n");
+    struct embarkationCard temp; 
+    struct embarkationCard sortedTrip[MAX_PASSENGERS]; // We're going to make a copy of the passengers data and put them here
 
-    printf("\n");
-    printf("View Passenger Information Complete, press any key to return to Main Menu . . . ");
-    getch(); 
+	// I made a new struct for sorted trips here, so that it won't tamper with the original trip array. 
+	// It's like a placeholder for this function only
+    for (i = 0; i < MAX_PASSENGERS; i++){
+        sortedTrip[i] = trip[i];  
+    }
+
+    // Bubble Sort Algo for priority number (highest to lowest)
+    for (i = 0; i < MAX_PASSENGERS - 1; i++){
+        for (j = 0; j < MAX_PASSENGERS - i - 1; j++){
+            if (sortedTrip[j].priorityNum > sortedTrip[j + 1].priorityNum){
+                temp = sortedTrip[j];
+                sortedTrip[j] = sortedTrip[j + 1];
+                sortedTrip[j + 1] = temp;
+            }
+        }
+    }
+
+    printf("\nCurrent Passengers in %s:\n", tripNoEntry);
+    
+    for (i = 0; i < MAX_PASSENGERS; i++){
+        if (sortedTrip[i].idNum != 0){
+            count++;
+            printf("Passenger %d: %s %c. %s (ID: %d, Priority: %d)\n", count, sortedTrip[i].name.fName, 
+			sortedTrip[i].name.mIni, sortedTrip[i].name.laName, sortedTrip[i].idNum, sortedTrip[i].priorityNum);
+            notEmpty = 1;
+            // Displays the name, ID number, priority number
+        }
+    }
+
+    if (!notEmpty) // Empty
+        printf("There are no passengers yet!\n");
+    
+	printf("\n");
+    printf("\nView Passenger Information Complete, press any key to return to Main Menu . . . ");
+    getch();
 }
+
 
 void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String50 lName) {
    
@@ -660,7 +639,7 @@ int main() {
     int idNo;
     int dropoffPoint;
 	
-	// initialized and converted to 2d ARRAY
+	// initialized and converted to 2d ARRAY. For some reason it causes warning?
     struct embarkationCard trips[MAX_TRIPS][MAX_PASSENGERS]= {0}; 
 
     FILE *trip;
