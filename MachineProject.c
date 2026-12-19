@@ -981,45 +981,39 @@ void viewRecentTripFile(struct embarkationCard trips[][MAX_PASSENGERS], String5 
     }
     
 	else
-    while (!feof(trip)){
-       
-	      	fscanf(trip, "%s", tripNoEntry);
-			fscanf(trip, " %[^\n]s", embarkationTemp); 
-	        fscanf(trip, "%s %s %s  %c", lName, fName1, fName2, midIni);    
-	        fscanf(trip, "%d", idNo);     
-	        fscanf(trip, "%d", priorityNo);  
-	        fscanf(trip, "%d", dropoffPoint);
-            
-            searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
-
-            embarkationandDropOff(embarkationPoint, dropoffPoint, dropOff, searchresult);
-            
-            if (searchresult == -1){
-            printf("Invalid trip number!\n");
-        } 
+	    
+		while (fscanf(trip, "%s", tripNoEntry) == 1){
+			
+		    fscanf(trip, " %[^\n]s", embarkationTemp); 
+		    fscanf(trip, "%s %s %s %c", lName, fName1, fName2, midIni);
+		    fscanf(trip, "%d", idNo);
+		    fscanf(trip, "%d", priorityNo);
+		    fscanf(trip, "%d", dropoffPoint);
 		
-			else{
-	
+		    searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
+		    embarkationandDropOff(embarkationPoint, dropoffPoint, dropOff, searchresult);
+		    
+		    if (searchresult == -1) {
+		        printf("Invalid trip number!\n");
+		    } 
+			else {
 	        if (searchresult >= 0 && searchresult <= 8)
 	            strcpy(embarkation, "DLSU Manila Campus - South Gate Driveway");
-	        
-	        
-	        else{
+	        else
 	            strcpy(embarkation, "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
-			}	
-            
-                strcat(fName1, " ");
-                strcat(fName1, fName2);
-                
-                printf("Trip Number: %s\n", tripNoEntry);
-                printf("Embarkation Point: %s\n", embarkation);
-                printf("Name: %s %s %c.\n", lName, fName1, *midIni);
-                printf("ID Number: %d\n", *idNo);
-                printf("Priority Number: %d\n", *priorityNo);
-                printf("Drop-off Point: %d\n\n", *dropoffPoint);
-            }
-        
-    }
+	        
+	        strcat(fName1, " ");
+	        strcat(fName1, fName2);
+	
+	        printf("Trip Number: %s\n", tripNoEntry);
+	        printf("Embarkation Point: %s\n", embarkation);
+	        printf("Name: %s %s %c.\n", lName, fName1, *midIni);
+	        printf("ID Number: %d\n", *idNo);
+	        printf("Priority Number: %d\n", *priorityNo);
+	        printf("Drop-off Point: %d\n\n", *dropoffPoint);
+    	}
+	}
+
 
     fclose(trip);
 
