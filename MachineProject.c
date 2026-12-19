@@ -1165,7 +1165,8 @@ loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS],
                 }
             }
 
-            if (!found) 
+            if (!found){
+            	if (searchresult != 8 || searchresult != 19)
             {	// This finds the passenger with the lowest priority. If i start at index 0, it would constatnyl compare with itself causing infinite loop
                 for (i = 1; i < MAX_PASSENGERS; i++)
                 {   if (trips[searchresult][i].priorityNum > trips[searchresult][lowestPriorityIndex].priorityNum){
@@ -1194,6 +1195,7 @@ loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS],
 
                     printf("Load Passenger Complete!\n\n");
                 } 
+            }
 				else 
                 {  printf("No available seats for this trip.\n");
                 }
@@ -1596,7 +1598,8 @@ int main() {
                             }
                             
                             if (manilaCtr[searchresult] == MAX_PASSENGERS && !stored){
-            	
+								if (searchresult != 8){
+								    	
                                 // This finds the passenger with the lowest priority. If i start at index 0, it would constatnyl compare with itself causing infinite loop
                                 for (i = 1; i < MAX_PASSENGERS; i++){ 
                                     if (trips[searchresult][i].priorityNum > trips[searchresult][lowestPriorityIndex].priorityNum){
@@ -1626,6 +1629,7 @@ int main() {
                                     printf("Load Passenger Complete! Press any key to continue. . . \n\n");
                                     getch();
                                 } 
+                            }
                                 else {
                                     printf("No available seats for this trip. Press any key to continue. . . \n");
                                     getch();
@@ -1695,6 +1699,8 @@ int main() {
                                 stored = 1;        
                             }
                             if (lagunaCtr[lagunaIndex] == MAX_PASSENGERS && !stored){
+                            	if (searchresult != 19){
+								
             	
                                 // This finds the passenger with the lowest priority. If i start at index 0, it would constatnyl compare with itself causing infinite loop
                                 for (i = 1; i < MAX_PASSENGERS; i++){ 
@@ -1724,6 +1730,7 @@ int main() {
 
                                     printf("Load Passenger Complete! Press any key to continue. . . \n\n");
                                     getch();
+                            }
                                 } 
                                 else {
                                     printf("No available seats for this trip. Press any key to continue. . . \n");
