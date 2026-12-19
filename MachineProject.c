@@ -721,14 +721,12 @@ int apmValidEntry(String5 tripNoEntry, String5 tripNo[]) {
 void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String100 embarkationPoint[][MAX_PASSENGERS], int *priorityNo, String100 lName, String100 fName1, String100 fName2, char *midIni, int *idNo, int *dropoffPoint, String100 dropOff[][MAX_PASSENGERS]){
 	
 	
-	//fName2 is only for this function so that it can register spaces
-	
     int searchresult;
     int i;	
     String5 tripNoEntry;
     int found = 0; 
     String100 embarkation;
-    
+    String100 embarkationTemp; 
 	FILE *trip;
     trip = fopen("load.txt", "r");
 
@@ -737,7 +735,8 @@ void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripN
      
 	else{
 		
-        fscanf(trip, "%s", tripNoEntry);  
+        fscanf(trip, "%s", tripNoEntry);
+		fscanf(trip, " %[^\n]s", embarkationTemp);   // This wont go anywhere. Only for formatting purposes
         fscanf(trip, "%s %s %s  %c", lName, fName1, fName2, midIni);    
         fscanf(trip, "%d", idNo);     
         fscanf(trip, "%d", priorityNo);  
@@ -782,14 +781,7 @@ void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripN
                     trips[searchresult][i].idNum = *idNo;
                     trips[searchresult][i].priorityNum = *priorityNo;
                     trips[searchresult][i].dropoffNum = *dropoffPoint;
-                    
-                    // if (searchresult >= 0 && searchresult <= 8){
-                    //     strcpy(embarkationPoint[searchresult][i], "DLSU Manila Campus - South Gate Driveway");
-					// }
-					
-					// else{
-					// 	strcpy(embarkationPoint[searchresult][i], "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
-                    // }
+
                     found = 1; 
                     printf("Load Passenger Complete!\n\n");
                 }
@@ -835,11 +827,54 @@ void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tri
 void viewRecentTripFile(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String100 embarkationPoint[][MAX_PASSENGERS], int *priorityNo, String100 lName, String100 fName1, String100 fName2, char *midIni, int *idNo, int *dropoffPoint, String100 dropOff[][MAX_PASSENGERS]) {
     
     FILE *trip;
+    
     String5 tripNoEntry;
     String100 embarkation;
     int searchresult;
+    String100 embarkationTemp;
     
-    trip = fopen("date.txt", "r");
+    int readEntry;
+    int day, month;
+	int d1, d2, m1, m2;
+	char c1, c2, c3, c4;
+    char nameofFile[20] = "Trip-dd-mm-2025.txt";
+
+    printf("\nEnter Day (1-31): ");
+    do {
+        readEntry = scanf("%d", &day);
+        getchar();
+
+        if(readEntry != 1 || day > 31 || day < 1)
+            printf("Invalid Day No., Please Try Again: ");
+
+    }while(readEntry != 1 || day > 31 || day < 1);
+
+    printf("Enter Month (1-12): ");
+    do {
+        readEntry = scanf("%d", &month);
+        getchar();
+
+        if(readEntry != 1 || month > 12 || month < 1)
+            printf("Invalid Month No., Please Try Again: ");
+
+    }while(readEntry != 1 || month > 12 || month < 1);
+    
+    d1 = day / 10;
+	d2 = day % 10;              // extracting each digit
+	m1 = month / 10;
+	m2 = month % 10;                
+    //----------------------------------------------------------------------------------------------------/
+    c1 = d1 + 48;
+	c2 = d2 + 48;               // converting each digit into char
+	c3 = m1 + 48;
+	c4 = m2 + 48;                   
+    //----------------------------------------------------------------------------------------------------/
+	nameofFile[5] = c1;
+	nameofFile[6] = c2;         //assigning each character to array nameofFile
+	nameofFile[8] = c3;
+	nameofFile[9] = c4;
+    //----------------------------------------------------------------------------------------------------/
+    trip = fopen(nameofFile, "r");
     
     if (trip == NULL) {
         printf("\nError opening file! Please make a text file with a filename \"date.txt\" to read passengers\n\n");
@@ -848,7 +883,8 @@ void viewRecentTripFile(struct embarkationCard trips[][MAX_PASSENGERS], String5 
 	else
     while (!feof(trip)){
        
-	      	fscanf(trip, "%s", tripNoEntry);  
+	      	fscanf(trip, "%s", tripNoEntry);
+			fscanf(trip, " %[^\n]s", embarkationTemp); 
 	        fscanf(trip, "%s %s %s  %c", lName, fName1, fName2, midIni);    
 	        fscanf(trip, "%d", idNo);     
 	        fscanf(trip, "%d", priorityNo);  
@@ -877,7 +913,7 @@ void viewRecentTripFile(struct embarkationCard trips[][MAX_PASSENGERS], String5 
                 
                 printf("Trip Number: %s\n", tripNoEntry);
                 printf("Embarkation Point: %s\n", embarkation);
-                printf("Name: %s, %s %c.\n", lName, fName1, *midIni);
+                printf("Name: %s %s %c.\n", lName, fName1, *midIni);
                 printf("ID Number: %d\n", *idNo);
                 printf("Priority Number: %d\n", *priorityNo);
                 printf("Drop-off Point: %d\n\n", *dropoffPoint);
@@ -950,7 +986,7 @@ void saveData(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], 
                 fprintf(trip, "%s, %s %c\n", trips[i][j].name.laName, trips[i][j].name.fName, trips[i][j].name.mIni); // new entries in fprintf srting
                 fprintf(trip, "%d\n", trips[i][j].idNum); 
                 fprintf(trip, "%d\n", trips[i][j].priorityNum); 
-                fprintf(trip, "%d - %s\n\n", trips[i][j].dropoffNum, dropOff[i][j]); 
+                fprintf(trip, "%d\n\n", trips[i][j].dropoffNum); 
             }
         }
     }
