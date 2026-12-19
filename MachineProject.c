@@ -4,7 +4,7 @@ Last modified: Mar. 26, 2025; 11:50AM
 Version: 2.6 (Update to the next version)
 //-----------------------------------------------------------------------------------//
 Progress:
-- Arrows Express Personnel Features is 90% complete
+- Arrows Express Personnel Features is 95% complete
 - Passenger Features is 90% complete
 //-----------------------------------------------------------------------------------//
 Schedule:
@@ -12,9 +12,7 @@ Schedule:
 2. Do some finishing touches, testing, debugging, adding comments, and making of the test script
 //-----------------------------------------------------------------------------------//
 To do:
-- apm option 6.
 - special shuttle (worst case scenario)
-- notification if trip is full
 - priority level (using sort algorithm)
 //-----------------------------------------------------------------------------------//
 Updates: 
@@ -575,6 +573,10 @@ void viewPassengerCount(struct embarkationCard trip[], String5 tripNoEntry) {
         }
     }
     printf("\nPassenger Count for %s: %d\n", tripNoEntry, count);
+	
+	if (count == 13){
+    	printf("This trip is full.\n");
+	}
 
     printf("\n");
     printf("Legend:\n");
@@ -607,15 +609,21 @@ void viewPassengerCount(struct embarkationCard trip[], String5 tripNoEntry) {
 void viewDropoffPoint(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNoEntry, int searchresult) {
     int dropOffCount[5] = {0};  // dropOffCount[0] won't be used because they start at 1 (trips[searchresult][i].dropoffNum)
     int i;
+    int count = 0;
     
     for (i = 0; i < MAX_PASSENGERS; i++){
         if (trips[searchresult][i].idNum != 0){
             dropOffCount[trips[searchresult][i].dropoffNum]++;
+            count++;
         }
     }
-
+	
+	if (count == 13){
+    	printf("\nThis trip is full.\n");
+	}
+	
     // Display the drop-off summary
-    printf("\nDrop-off count for trip %s:\n", tripNoEntry);
+    printf("Drop-off count for trip %s:\n", tripNoEntry);
 
     if (searchresult == 0 || searchresult == 2 || searchresult == 4 || searchresult == 6 || searchresult == 8){
         printf("1. Mamplasan Toll Exit: %d passengers\n", dropOffCount[1]);
@@ -681,7 +689,11 @@ void viewPassengerInfo(struct embarkationCard trip[], String5 tripNoEntry){
             // Displays the name, ID number, priority number
         }
     }
-
+	
+	if (count == 13){
+    	printf("This trip is full.\n");
+	}
+	
     if (!notEmpty) // Empty
         printf("There are no passengers yet!\n");
     
@@ -708,6 +720,9 @@ int apmValidEntry(String5 tripNoEntry, String5 tripNo[]) {
 
 void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String100 embarkationPoint[][MAX_PASSENGERS], int *priorityNo, String100 lName, String100 fName1, String100 fName2, char *midIni, int *idNo, int *dropoffPoint, String100 dropOff[][MAX_PASSENGERS]){
 	
+	
+	//fName2 is only for this function so that it can register spaces
+	
     int searchresult;
     int i;	
     String5 tripNoEntry;
@@ -723,9 +738,7 @@ void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripN
 	else{
 		
         fscanf(trip, "%s", tripNoEntry);  
-        fscanf(trip, "%s", lName);
-        fscanf(trip, "%s", fName1);  
-        fscanf(trip, " %c", midIni);  
+        fscanf(trip, "%s %s %s  %c", lName, fName1, fName2, midIni);    
         fscanf(trip, "%d", idNo);     
         fscanf(trip, "%d", priorityNo);  
         fscanf(trip, "%d", dropoffPoint); 
@@ -745,8 +758,13 @@ void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripN
             strcpy(embarkation, "DLSU Manila Campus - South Gate Driveway");
         
         
-        else
+        else{
             strcpy(embarkation, "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
+}	
+
+		strcat(fName1, " "); //only for this function so that it can register spaces
+		strcat(fName1, fName2);
+		
 
         printf("\nManual Passenger Loading Details:\n\n");
         printf("Trip Number: %s\n", tripNoEntry);
@@ -814,6 +832,66 @@ void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tri
     getch(); 
 }
 
+void viewRecentTripFile(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String100 embarkationPoint[][MAX_PASSENGERS], int *priorityNo, String100 lName, String100 fName1, String100 fName2, char *midIni, int *idNo, int *dropoffPoint, String100 dropOff[][MAX_PASSENGERS]) {
+    
+    FILE *trip;
+    String5 tripNoEntry;
+    String100 embarkation;
+    int searchresult;
+    
+    trip = fopen("date.txt", "r");
+    
+    if (trip == NULL) {
+        printf("\nError opening file! Please make a text file with a filename \"date.txt\" to read passengers\n\n");
+    }
+    
+	else
+    while (!feof(trip)){
+       
+	      	fscanf(trip, "%s", tripNoEntry);  
+	        fscanf(trip, "%s %s %s  %c", lName, fName1, fName2, midIni);    
+	        fscanf(trip, "%d", idNo);     
+	        fscanf(trip, "%d", priorityNo);  
+	        fscanf(trip, "%d", dropoffPoint);
+       				
+            embarkationandDropOff(tripNoEntry, tripNo, embarkationPoint, dropoffPoint, dropOff);
+            
+            searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
+            
+            if (searchresult == -1){
+            printf("Invalid trip number!\n");
+        } 
+		
+			else{
+	
+	        if (searchresult >= 0 && searchresult <= 8)
+	            strcpy(embarkation, "DLSU Manila Campus - South Gate Driveway");
+	        
+	        
+	        else{
+	            strcpy(embarkation, "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
+			}	
+            
+                strcat(fName1, " ");
+                strcat(fName1, fName2);
+                
+                printf("Trip Number: %s\n", tripNoEntry);
+                printf("Embarkation Point: %s\n", embarkation);
+                printf("Name: %s, %s %c.\n", lName, fName1, *midIni);
+                printf("ID Number: %d\n", *idNo);
+                printf("Priority Number: %d\n", *priorityNo);
+                printf("Drop-off Point: %d\n\n", *dropoffPoint);
+            }
+        
+    }
+
+    fclose(trip);
+
+    printf("\nView Recent Trip File Complete, press any key to return to Main Menu . . . ");
+    getch(); 
+}
+
+
 void saveData(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String100 embarkationPoint[][MAX_PASSENGERS], String100 dropOff[][MAX_PASSENGERS]){
 	
 	FILE *trip;
@@ -867,12 +945,12 @@ void saveData(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], 
  	for (i = 0; i < MAX_TRIPS; i++){
         for (j = 0; j < MAX_PASSENGERS; j++){
             if (trips[i][j].idNum != 0){ 
-                fprintf(trip, "Trip Number: %s\n", tripNo[i]); 
-                fprintf(trip, "Embarkation Point: %s\n", embarkationPoint[i][j]); 
-                fprintf(trip, "Name: %s, %s %c.\n", trips[i][j].name.laName, trips[i][j].name.fName, trips[i][j].name.mIni); // new entries in fprintf srting
-                fprintf(trip, "ID Number: %d\n", trips[i][j].idNum); 
-                fprintf(trip, "Priority Number: %d\n", trips[i][j].priorityNum); 
-                fprintf(trip, "Drop-off Point: %d - %s\n\n", trips[i][j].dropoffNum, dropOff[i][j]); 
+                fprintf(trip, "%s\n", tripNo[i]); 
+                fprintf(trip, "%s\n", embarkationPoint[i][j]); 
+                fprintf(trip, "%s, %s %c\n", trips[i][j].name.laName, trips[i][j].name.fName, trips[i][j].name.mIni); // new entries in fprintf srting
+                fprintf(trip, "%d\n", trips[i][j].idNum); 
+                fprintf(trip, "%d\n", trips[i][j].priorityNum); 
+                fprintf(trip, "%d - %s\n\n", trips[i][j].dropoffNum, dropOff[i][j]); 
             }
         }
     }
@@ -997,7 +1075,7 @@ int main() {
                     break;
 
                 case 6:
-                    printf("Load Recent Trip File\n");
+                    viewRecentTripFile(trips, tripNo, embarkationPoint, &priorityNo, lName, fName1, fName2, &midIni, &idNo, &dropoffPoint, dropOff);
                     system("cls");
                     break;
 
