@@ -835,7 +835,7 @@ void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripN
     else {
         fscanf(trip, "%s", tripNoEntry);
         fscanf(trip, " %[^\n]s", embarkationTemp);
-        fscanf(trip, "%s %s %c", lName, fName1, midIni);    
+        fscanf(trip, "%s %s %s  %c", lName, fName1, fName2, midIni);    
         fscanf(trip, "%d", idNo);     
         fscanf(trip, "%d", priorityNo);  
         fscanf(trip, "%d", dropoffPoint); 
@@ -857,8 +857,8 @@ void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripN
         else{
             strcpy(embarkation, "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
 		}
-            // strcat(fName1, " "); 
-            // strcat(fName1, fName2);
+            strcat(fName1, " "); 
+            strcat(fName1, fName2);
 
             printf("\nManual Passenger Loading Details:\n\n");
             printf("Trip Number: %s\n", tripNoEntry);
