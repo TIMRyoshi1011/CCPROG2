@@ -3,7 +3,7 @@ This is to certify that this project is our own work, based on our personal effo
 learned. We have constructed the functions and their respective algorithms and corresponding code by myself. The
 program was run, tested, and debugged by our own efforts. We further certify that we have not copied in part or whole or
 otherwise plagiarized the work of other students and/or persons.
-                                                        Marcus Timothy V. Ramos, 12313408 & Jon Regan S. Choa, 12306282
+                                                        To iu mono Ryōshi, 12313408 & J** R**** S. C***, 12306282
 *********************************************************************************************************/
 
 #include <stdio.h>
