@@ -515,7 +515,7 @@ void viewPassengerCount(struct embarkationCard trip[], String5 tripNoEntry) {
 }
 
 void viewDropoffPoint(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNoEntry, int searchresult) {
-    int dropOffCount[5] = {0};  // Maximum 4 drop-off points, index 0 unused
+    int dropOffCount[4] = {0};  // Maximum 4 drop-off points, index 0 unused
     int i;
     
     for (i = 0; i < MAX_PASSENGERS; i++) {
@@ -528,25 +528,25 @@ void viewDropoffPoint(struct embarkationCard trips[][MAX_PASSENGERS], String5 tr
     printf("\nDrop-off count for trip %s:\n", tripNoEntry);
 
     if (searchresult == 0 || searchresult == 2 || searchresult == 4 || searchresult == 6 || searchresult == 8){
-        printf("1. Mamplasan Toll Exit: %d passengers\n", dropOffCount[1]);
-        printf("2. Phase 5, San Jose Village: %d passengers\n", dropOffCount[2]);
-        printf("3. Milagros Del Rosario (MRR) Building - East Canopy: %d passengers\n", dropOffCount[3]);
+        printf("1. Mamplasan Toll Exit: %d passengers\n", dropOffCount[0]);
+        printf("2. Phase 5, San Jose Village: %d passengers\n", dropOffCount[1]);
+        printf("3. Milagros Del Rosario (MRR) Building - East Canopy: %d passengers\n", dropOffCount[2]);
     } 
     else if (searchresult == 1 || searchresult == 3 || searchresult == 5 || searchresult == 7){
-        printf("1. Laguna Blvd. Guard House: %d passengers\n", dropOffCount[1]);
-        printf("2. Milagros Del Rosario (MRR) Building - East Canopy: %d passengers\n", dropOffCount[2]);
+        printf("1. Laguna Blvd. Guard House: %d passengers\n", dropOffCount[0]);
+        printf("2. Milagros Del Rosario (MRR) Building - East Canopy: %d passengers\n", dropOffCount[1]);
     } 
     else if (searchresult == 10 || searchresult == 12 || searchresult == 14 || searchresult == 16 || searchresult == 18){
-        printf("1. Petron Gasoline Station (Gil Puyat Ave): %d passengers\n", dropOffCount[1]);
-        printf("2. Gate 4: Gokongwei Gate: %d passengers\n", dropOffCount[2]);
-        printf("3. Gate 2: North Gate (HSSH): %d passengers\n", dropOffCount[3]);
-        printf("4. Gate 1: South Gate (LS Building Entrance): %d passengers\n", dropOffCount[4]);
+        printf("1. Petron Gasoline Station (Gil Puyat Ave): %d passengers\n", dropOffCount[0]);
+        printf("2. Gate 4: Gokongwei Gate: %d passengers\n", dropOffCount[1]);
+        printf("3. Gate 2: North Gate (HSSH): %d passengers\n", dropOffCount[2]);
+        printf("4. Gate 1: South Gate (LS Building Entrance): %d passengers\n", dropOffCount[3]);
     } 
     else{
-        printf("1. College of St. Benilde (CSB) along Taft Avenue: %d passengers\n", dropOffCount[1]);
-        printf("2. Gate 4: Gokongwei Gate: %d passengers\n", dropOffCount[2]);
-        printf("3. Gate 2: North Gate (HSSH): %d passengers\n", dropOffCount[3]);
-        printf("4. Gate 1: South Gate (LS Building Entrance): %d passengers\n", dropOffCount[4]);
+        printf("1. College of St. Benilde (CSB) along Taft Avenue: %d passengers\n", dropOffCount[0]);
+        printf("2. Gate 4: Gokongwei Gate: %d passengers\n", dropOffCount[1]);
+        printf("3. Gate 2: North Gate (HSSH): %d passengers\n", dropOffCount[2]);
+        printf("4. Gate 1: South Gate (LS Building Entrance): %d passengers\n", dropOffCount[3]);
     }
 
     printf("\n");
