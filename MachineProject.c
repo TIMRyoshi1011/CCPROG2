@@ -818,24 +818,24 @@ int apmValidEntry(String5 tripNoEntry, String5 tripNo[]) {
 }
 
 void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String100 embarkationPoint[][MAX_PASSENGERS], int *priorityNo, String100 lName, String100 fName1, String100 fName2, char *midIni, int *idNo, int *dropoffPoint, String100 dropOff[][MAX_PASSENGERS]){
-	
-	
+  
     int searchresult;
-    int i;	
+    int i, j;    
     String5 tripNoEntry;
     int found = 0; 
     String100 embarkation;
-    String100 embarkationTemp; 
-	FILE *trip;
+    String100 embarkationTemp;
+	int lowestPriorityIndex = 0;
+	int moved = 0;
+	
+    FILE *trip;
     trip = fopen("load.txt", "r");
 
     if (trip == NULL)
         printf("\nError opening file! Please make a text file with a filename \"load.txt\" to manually input passengers\n\n");
-     
-	else{
-		
+    else {
         fscanf(trip, "%s", tripNoEntry);
-		fscanf(trip, " %[^\n]s", embarkationTemp);   // This wont go anywhere. Only for formatting purposes
+        fscanf(trip, " %[^\n]s", embarkationTemp);
         fscanf(trip, "%s %s %s  %c", lName, fName1, fName2, midIni);    
         fscanf(trip, "%d", idNo);     
         fscanf(trip, "%d", priorityNo);  
@@ -846,35 +846,31 @@ void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripN
         searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
 
         embarkationandDropOff(embarkationPoint, dropoffPoint, dropOff, searchresult);
-        
+
         if (searchresult == -1){
             printf("Invalid trip number!\n");
         } 
-		
-		else{
-
+        else {
+        	
         if (searchresult >= 0 && searchresult <= 8)
             strcpy(embarkation, "DLSU Manila Campus - South Gate Driveway");
-        
-        
+            
         else{
             strcpy(embarkation, "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
-}	
+		}
+            strcat(fName1, " "); 
+            strcat(fName1, fName2);
 
-		strcat(fName1, " "); //only for this function so that it can register spaces
-		strcat(fName1, fName2);
-		
+            printf("\nManual Passenger Loading Details:\n\n");
+            printf("Trip Number: %s\n", tripNoEntry);
+            printf("Embarkation Point: %s\n", embarkation);
+            printf("Name: %s, %s %c.\n", lName, fName1, *midIni);    
+            printf("ID Number: %d\n", *idNo);
+            printf("Priority Number: %d\n", *priorityNo);
+            printf("Drop-off Point: %d\n\n", *dropoffPoint);
 
-        printf("\nManual Passenger Loading Details:\n\n");
-        printf("Trip Number: %s\n", tripNoEntry);
-        printf("Embarkation Point: %s\n", embarkation);
-        printf("Name: %s, %s %c.\n", lName, fName1, *midIni);    
-        printf("ID Number: %d\n", *idNo);
-        printf("Priority Number: %d\n", *priorityNo);
-        printf("Drop-off Point: %d\n\n", *dropoffPoint);
-        
-            for (i = 0; i < MAX_PASSENGERS; i++){
-                if (trips[searchresult][i].idNum == 0 && found == 0){ 
+            for (i = 0; i < MAX_PASSENGERS; i++) {
+                if (trips[searchresult][i].idNum == 0 && found == 0) { 
                     strcpy(trips[searchresult][i].name.laName, lName);
                     strcpy(trips[searchresult][i].name.fName, fName1);
                     trips[searchresult][i].name.mIni = *midIni;
@@ -887,14 +883,46 @@ void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripN
                 }
             }
 
-            if (!found){
-                printf("No available seats for this trip.\n");
+            if (!found) {
+            	
+            	// This finds the passenger with the lowest priority. If i start at index 0, it would constatnyl compare with itself causing infinite loop
+                for (i = 1; i < MAX_PASSENGERS; i++){ 
+                    if (trips[searchresult][i].priorityNum > trips[searchresult][lowestPriorityIndex].priorityNum){
+                        lowestPriorityIndex = i;
+                    }
+                }
+				// Notification
+                if (trips[searchresult][lowestPriorityIndex].priorityNum > *priorityNo) {
+                    printf("Trip is full. Passenger with last name %s with priority %d is moved to the next trip.\n", trips[searchresult][i].name.laName, trips[searchresult][lowestPriorityIndex].priorityNum);
+					
+					// Move them to next trip index
+                    for (j = 0; j < MAX_PASSENGERS; j++) {
+                        if (!moved && trips[searchresult + 1][j].idNum == 0) {
+                            trips[searchresult + 1][j] = trips[searchresult][lowestPriorityIndex];
+                            moved = 1;
+                        }
+                    }
+					
+					// For the new passenger 
+                    strcpy(trips[searchresult][lowestPriorityIndex].name.laName, lName);
+                    strcpy(trips[searchresult][lowestPriorityIndex].name.fName, fName1);
+                    trips[searchresult][lowestPriorityIndex].name.mIni = *midIni;
+                    trips[searchresult][lowestPriorityIndex].idNum = *idNo;
+                    trips[searchresult][lowestPriorityIndex].priorityNum = *priorityNo;
+                    trips[searchresult][lowestPriorityIndex].dropoffNum = *dropoffPoint;
+
+                    printf("Load Passenger Complete!\n\n");
+                } 
+				else {
+                    printf("No available seats for this trip.\n");
+                }
             }
         }
     }
     printf("Press any key to return to Main Menu . . . ");
     getch();
 }
+
 
 void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String100 lName) {
    
@@ -1011,8 +1039,8 @@ void viewRecentTripFile(struct embarkationCard trips[][MAX_PASSENGERS], String5 
 	        printf("ID Number: %d\n", *idNo);
 	        printf("Priority Number: %d\n", *priorityNo);
 	        printf("Drop-off Point: %d\n\n", *dropoffPoint);
-    	}
-	}
+    }
+}
 
 
     fclose(trip);
@@ -1127,6 +1155,9 @@ int main() {
     int specialMCtr = 0;  //new entry
     int specialLCtr = 0;  //new entry
 
+	int lowestPriorityIndex = 0;
+	int moved = 0;
+	
     printf("\nWelcome to the De La Salle University Arrows Express Line Embarkation System!\n\n");
 
     do {
@@ -1166,7 +1197,8 @@ int main() {
 
                         embarkationCardEntry(tripNo, embarkationPoint, &priorityNo, lName, fName1, fName2, &midIni, &idNo, &dropoffPoint, dropOff, searchresult, fixedTime, fixedRoute);
                         
-                        int i; 
+                        int i;
+						int j; 
                         int stored = 0;
                         for (i = 0; i < MAX_PASSENGERS; i++) {
                             if (trips[searchresult][i].idNum == 0 && stored == 0) {  
@@ -1179,10 +1211,45 @@ int main() {
                                 
                                 stored = 1;        
                             }
+                            
+                            if (!stored){
+            	
+            	// This finds the passenger with the lowest priority. If i start at index 0, it would constatnyl compare with itself causing infinite loop
+                for (i = 1; i < MAX_PASSENGERS; i++){ 
+                    if (trips[searchresult][i].priorityNum > trips[searchresult][lowestPriorityIndex].priorityNum){
+                        lowestPriorityIndex = i;
+                    }
+                }
+				// Notification
+                if (trips[searchresult][lowestPriorityIndex].priorityNum > priorityNo) {
+                    printf("Trip is full. Passenger with last name %s with priority %d is moved to the next trip.\n", trips[searchresult][i].name.laName, trips[searchresult][lowestPriorityIndex].priorityNum);
+					
+					// Move them to next trip index
+                    for (j = 0; j < MAX_PASSENGERS; j++) {
+                        if (!moved && trips[searchresult + 1][j].idNum == 0) {
+                            trips[searchresult + 1][j] = trips[searchresult][lowestPriorityIndex];
+                            moved = 1;
+                        }
+                    }
+					
+					// For the new passenger 
+                    strcpy(trips[searchresult][lowestPriorityIndex].name.laName, lName);
+                    strcpy(trips[searchresult][lowestPriorityIndex].name.fName, fName1);
+                    trips[searchresult][lowestPriorityIndex].name.mIni = midIni;
+                    trips[searchresult][lowestPriorityIndex].idNum = idNo;
+                    trips[searchresult][lowestPriorityIndex].priorityNum = priorityNo;
+                    trips[searchresult][lowestPriorityIndex].dropoffNum = dropoffPoint;
+
+                    printf("Load Passenger Complete!\n\n");
+                } 
+				else {
+                    printf("No available seats for this trip.\n");
+                }
+                            
                         }
                     }  
                 } 
-                    
+               }
                 else {
                     if(lagunaCtr[10] == MAX_PASSENGERS){
                         printf("The Last Trip from Laguna to Manila is now full, you are now redirected to the Special Shuttle\n\n");\
@@ -1205,7 +1272,7 @@ int main() {
 
                         embarkationCardEntry(tripNo, embarkationPoint, &priorityNo, lName, fName1, fName2, &midIni, &idNo, &dropoffPoint, dropOff, searchresult, fixedTime, fixedRoute);
 
-                        int i; 
+                        int i, j;
                         int stored = 0;
                         for (i = 0; i < MAX_PASSENGERS; i++) {
                             if (trips[searchresult][i].idNum == 0 && stored == 0) {  
@@ -1218,6 +1285,42 @@ int main() {
                                 
                                 stored = 1;        
                             }
+                            if (!stored){
+            	
+            	// This finds the passenger with the lowest priority. If i start at index 0, it would constatnyl compare with itself causing infinite loop
+                for (i = 1; i < MAX_PASSENGERS; i++){ 
+                    if (trips[searchresult][i].priorityNum > trips[searchresult][lowestPriorityIndex].priorityNum){
+                        lowestPriorityIndex = i;
+                    }
+                }
+				// Notification
+                if (trips[searchresult][lowestPriorityIndex].priorityNum > priorityNo) {
+                    printf("Trip is full. Passenger with last name %s with priority %d is moved to the next trip.\n", trips[searchresult][i].name.laName, trips[searchresult][lowestPriorityIndex].priorityNum);
+					
+					// Move them to next trip index
+                    for (j = 0; j < MAX_PASSENGERS; j++) {
+                        if (!moved && trips[searchresult + 1][j].idNum == 0) {
+                            trips[searchresult + 1][j] = trips[searchresult][lowestPriorityIndex];
+                            moved = 1;
+                        }
+                    }
+					
+					// For the new passenger 
+                    strcpy(trips[searchresult][lowestPriorityIndex].name.laName, lName);
+                    strcpy(trips[searchresult][lowestPriorityIndex].name.fName, fName1);
+                    trips[searchresult][lowestPriorityIndex].name.mIni = midIni;
+                    trips[searchresult][lowestPriorityIndex].idNum = idNo;
+                    trips[searchresult][lowestPriorityIndex].priorityNum = priorityNo;
+                    trips[searchresult][lowestPriorityIndex].dropoffNum = dropoffPoint;
+
+                    printf("Load Passenger Complete!\n\n");
+                } 
+				else {
+                    printf("No available seats for this trip.\n");
+                }
+                            
+                        }
+                            
                         }
                     } 
                 }      
