@@ -4,11 +4,12 @@ Last modified: Mar. 17, 2025; 03:18PM
 Version: 2.4 (Update to the next version)
 
   Notes:
-- Arrows Express Personnel Features is 80% complete
+Arrows Express Personnel Features is 80% complete
 - Option 4 and 6 is still unavailable
 - special shuttle (worst case scenario) is still unavailable
 - option 3 in main menu should not end the program but rather end the day (fix this on the 3rd week)
-- Passenger Features is 95% complete
+
+Passenger Features is 95% complete
 - missing are some text files (in aarows personnel menu) and special shuttle assignment
 - Priority levels most likely implemented (finalize this on the 3rd week)
 - ALL invalid inputs are now fixed (can still test just to be sure)
@@ -57,6 +58,7 @@ struct embarkationCard {
     fullName name;
     int idNum;
     int dropoffNum;
+    String50 embarkationPoint;
 };
 
 int displayDropOffPoint4() {
@@ -570,6 +572,10 @@ void viewPassengerInfo(struct embarkationCard trip[], String5 tripNoEntry){
     getch();
 }
 
+void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNoEntry, char *nameofFile){
+
+
+}
 
 void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String50 lName) {
    
@@ -638,6 +644,7 @@ int main() {
     char midIni;
     int idNo;
     int dropoffPoint;
+    String50 embarkationPt;
 	
 	// initialized and converted to 2d ARRAY. For some reason it causes warning?
     struct embarkationCard trips[MAX_TRIPS][MAX_PASSENGERS]= {0}; 
@@ -741,16 +748,25 @@ int main() {
                         strcpy(trips[searchresult][i].name.laName, lName);
                         trips[searchresult][i].idNum = idNo;
                         trips[searchresult][i].dropoffNum = dropoffPoint;
+                        
+                        if (searchresult >= 0 && searchresult <= 8){
+                        	strcpy(trips[searchresult][i].embarkationPoint, "DLSU Manila Campus - South Gate Driveway");
+						}
+						else {
+							strcpy(trips[searchresult][i].embarkationPoint, "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
+                    	}
                         stored = 1;
                         
-                        trip = fopen(nameofFile, "a");
                         
-                        fprintf(trip, "Trip Number: %s\n", tripNoEntry);
-                        fprintf(trip, "Embarkation Point: ____\n");
-                        fprintf(trip, "Passenger Name: %s %c. %s\n", trips[searchresult][i].name.fName, trips[searchresult][i].name.mIni, trips[searchresult][i].name.laName);
-                        fprintf(trip, "ID Number: %d\n", trips[searchresult][i].idNum);
-                        fprintf(trip, "Priority Number: %d\n", trips[searchresult][i].priorityNum);
-                        fprintf(trip, "Drop-Off Point: %d\n\n", trips[searchresult][i].dropoffNum); 
+                    	
+                        trip = fopen(nameofFile, "a");	
+                        
+                        fprintf(trip, "%s\n", tripNoEntry);
+                        fprintf(trip, "%s\n", trips[searchresult][i].embarkationPoint);
+                        fprintf(trip, "%s %c. %s\n", trips[searchresult][i].name.fName, trips[searchresult][i].name.mIni, trips[searchresult][i].name.laName);
+                        fprintf(trip, "%d\n", trips[searchresult][i].idNum);
+                        fprintf(trip, "%d\n", trips[searchresult][i].priorityNum);
+                        fprintf(trip, "%d\n\n", trips[searchresult][i].dropoffNum); 
 
                         // printf("Trips for Day %d:\n", dayNo);
                         // printf("Trip Number: %s\n", tripNoEntry);
@@ -760,6 +776,7 @@ int main() {
                         // printf("Drop-Off Point: %d\n", trips[searchresult][i].dropoffNum); 
 
                         fclose(trip);
+                        
                     }
                 }
             }
@@ -774,8 +791,6 @@ int main() {
                 case 1: 
                     system("cls");
                     searchresult = apmValidEntry(tripNoEntry, tripNo);
-                    // this will get the trip number based on search result, without the conditional statments
-                    // (it goes straight into the array)
                     viewPassengerCount(trips[searchresult], tripNoEntry);
                     break;
 
@@ -792,7 +807,8 @@ int main() {
                     break;
 
                 case 4:
-                    printf("Load Passenger (single)\n");
+                    system("cls");
+                    loadPassenger(trips, tripNoEntry, nameofFile);
                     break;
 
                 case 5:
@@ -808,8 +824,7 @@ int main() {
 
                 case 7:
                    	printf("Exiting Program and Saving to Text File...\n");
-                  	terminated = 1;
-                  	// save data to text file 
+                  	terminated = 1; 
                  	break; 
 
             }
