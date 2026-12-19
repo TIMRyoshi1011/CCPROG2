@@ -1,15 +1,11 @@
 /*
 Programmed by: Marcus Timothy V. Ramos [12313408], Jon Regan S. Choa [12306282]
-Last modified: Mar. 26, 2025; 11:50AM
-Version: 2.6 (Update to the next version)
+Last modified: Mar. 26, 2025; 7:15PM
+Version: 3.0 
 //-----------------------------------------------------------------------------------//
 Progress:
 - Arrows Express Personnel Features is 95% complete
-- Passenger Features is 90% complete
-//-----------------------------------------------------------------------------------//
-Schedule:
-1. Finish Feature for both types and fixing of other features (can do bonus feature if there's extra time)
-2. Do some finishing touches, testing, debugging, adding comments, and making of the test script
+- Passenger Features is 99% complete
 //-----------------------------------------------------------------------------------//
 To do:
 - special shuttle (worst case scenario)
@@ -43,6 +39,10 @@ Ver 2.6
 - changed order of storing elements to embarakation card in structure in main() and removed embarkationPoint (no need, from the specs pdf)
 - removed fscanf(trip, " %[^\n]s", embarkationPoint); from loadPassenger() (no need since trip number generates it na, says from the QnA pdf)
 - fixed loadPassenger() function (it works well now)
+
+Ver. 3.0
+- added variables: lagunaIndex, manilaCtr[9], lagunaCtr[11] in main()
+- added feature when trip is full (set every elemnt in manilaCtr[] and lagunaCtr[] to 13 to test, or set one to 12 and the rest 13)
 //-----------------------------------------------------------------------------------//
 
 Notes from the gdocs QnA (that might be helpful):
@@ -64,9 +64,6 @@ A26: It defaults to the other campus. Eg. If they boarded in Laguna, they get dr
 
 Q41: Question po for the last trips (like AE109) if AE109 is full and an incoming passenger picks that trip number, do we first check if the incoming passenger has a higher priority than any of the passengers in AE109 or do we immediately move the incoming passenger to the special shuttle po?
 A41: Yes. The priority number exists for a reason. If that passenger’s priority is high and a lower priority passenger is in the full shuttle, the lower one gets moved to the next shuttle.
-
-Q48: Sir just to clarify for the loading recent trip file, would we display the previous day file or the current running program’s data?
-A49: Load recent trip is just a way to view old trip data. One scenario would to know if a certain student was on a previous trip for example. It will not and should not in anyway erase the current day’s data.
 
 Q55: Can a passenger choose to be assigned to the special shuttle, or is it automatically assigned to a passenger when no more trips are available for the day?
 A55: No. The special shuttle is not a choice. It only becomes available when the last trip is full and the excess are automatically assigned to it.
@@ -1001,6 +998,10 @@ int main() {
     int pmchoice;
     int apmchoice;
     int searchresult;
+    int lagunaIndex;
+
+    int manilaCtr[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0}; // copy paste this if you want to test: {13, 13, 13, 13, 13, 13, 13, 12, 12}
+    int lagunaCtr[11] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     String5 tripNo[MAX_TRIPS] = {"AE101", "AE102", "AE103", "AE104", "AE105", "AE106", "AE107", "AE108", "AE109", 
                            "AE150", "AE151", "AE152", "AE153", "AE154", "AE155", "AE156", "AE157", "AE158", "AE159", "AE160"};
@@ -1040,15 +1041,59 @@ int main() {
 
                 searchresult = tripNumberEntry(tripNoEntry, tripNo);
 
+                //new entry--------------------------------------------------------------------------------------
+                if(searchresult < 9) {
+                    if(manilaCtr[0] == MAX_PASSENGERS && manilaCtr[1] == MAX_PASSENGERS && manilaCtr[2] == MAX_PASSENGERS && manilaCtr[3] == MAX_PASSENGERS && manilaCtr[4] == MAX_PASSENGERS && manilaCtr[5] == MAX_PASSENGERS && manilaCtr[6] == MAX_PASSENGERS && manilaCtr[7] == MAX_PASSENGERS && manilaCtr[8] == MAX_PASSENGERS) {
+                        printf("\nAll Trips from Manila to Laguna are now full, redirecting to the Special Shuttle\n");
+                        
+                        //insert codes for special shuttle here
+                    }
+                           
+                    
+                    else {
+                        while (manilaCtr[searchresult] == MAX_PASSENGERS) {
+                            printf("Trip %s is already full, redirecting to the next trip. . .\n", tripNo[searchresult]);
+                            searchresult++;
+                        }
+
+                        if(manilaCtr[searchresult] < MAX_PASSENGERS)
+                            manilaCtr[searchresult]++;
+                    }
+                } 
+                   
+                else {
+
+                    lagunaIndex = searchresult - 9;
+
+                    if(lagunaCtr[0] == MAX_PASSENGERS && lagunaCtr[1] == MAX_PASSENGERS && lagunaCtr[2] == MAX_PASSENGERS && lagunaCtr[3] == MAX_PASSENGERS && lagunaCtr[4] == MAX_PASSENGERS && lagunaCtr[5] == MAX_PASSENGERS && lagunaCtr[6] == MAX_PASSENGERS && lagunaCtr[7] == MAX_PASSENGERS && lagunaCtr[8] == MAX_PASSENGERS && lagunaCtr[9] == MAX_PASSENGERS && lagunaCtr[10] == MAX_PASSENGERS) {
+                        printf("\nAll Trips from Laguna to Manila are now full, redirecting to the Special Shuttle\n");
+                        
+                        //insert codes for special shuttle here
+                    }
+
+                    else {
+                        while (lagunaCtr[lagunaIndex] == MAX_PASSENGERS) {
+                            printf("Trip %s is already full, redirecting to the next trip. . .\n", tripNo[searchresult]);
+                            lagunaIndex++;
+                            searchresult++;
+                        }
+
+                        if(lagunaCtr[lagunaIndex] < MAX_PASSENGERS)
+                            lagunaCtr[lagunaIndex]++;
+                    }
+                }   
+
+                //new entry--------------------------------------------------------------------------------------
+
                 printf("\n=========================================================================\n\n");
 
-                printf("You have chosen the trip %s, ETD: %s, Route: ", tripNo[searchresult], fixedTime[searchresult]); 
+                printf("You are now boarding the trip %s, ETD: %s, Route: ", tripNo[searchresult], fixedTime[searchresult]); 
                        
-                    if (searchresult < 9)
-                        printf("%s\n", fixedRoute[0]);
+                if (searchresult < 9)
+                    printf("%s\n\n", fixedRoute[0]);
 
-                	else 
-                        printf("%s\n", fixedRoute[1]);
+                else 
+                    printf("%s\n\n", fixedRoute[1]);
 
                 embarkationCardEntry(tripNoEntry, tripNo, embarkationPoint, &priorityNo, lName, fName1, fName2, &midIni, &idNo, &dropoffPoint, dropOff);
 
@@ -1111,6 +1156,7 @@ int main() {
                     break;
 
                 case 6:
+                    system("cls");
                     viewRecentTripFile(trips, tripNo, embarkationPoint, &priorityNo, lName, fName1, fName2, &midIni, &idNo, &dropoffPoint, dropOff);
                     system("cls");
                     break;
