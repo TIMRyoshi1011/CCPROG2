@@ -400,7 +400,7 @@ int displayArrowsPersonnelMenu() {
     printf("4 - Load Passenger(Single Passenger)\n");
     printf("5 - Search Passenger\n");
     printf("6 - Load Recent Trip File (for viewing only)\n");
-    printf("7 - Exit Program\n");
+    printf("7 - Exit Program and Save to Text File\n");
     printf("Select an Option: ");
     do {
         readEntry = scanf("%d", &choice);
@@ -583,7 +583,7 @@ void viewPassengerInfo(struct embarkationCard trip[], String5 tripNoEntry){
 void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String50 embarkationPoint, int *priorityNo, String50 lName, String50 fName1, String50 fName2, char *midIni, int *idNo, int *dropoffPoint){
 	
     int searchresult;
-    int i;
+    int i;	
     String5 tripNoEntry;
     int found = 0; 
     
@@ -597,7 +597,7 @@ void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripN
 	else{
 		
         fscanf(trip, "%s", tripNoEntry);  
-        fscanf(trip, " %[^\n]", embarkationPoint);  
+        fscanf(trip, " %[^\n]s", embarkationPoint);  
         fscanf(trip, "%s %s %c. %s", fName1, fName2, midIni, lName);  
         fscanf(trip, "%d", idNo);     
         fscanf(trip, "%d", priorityNo);  
@@ -796,7 +796,8 @@ int main() {
     int dropoffPoint;
     String50 embarkationPt;
 	
-    struct embarkationCard trips[MAX_TRIPS][MAX_PASSENGERS]= {0}; 
+    struct embarkationCard trips[MAX_TRIPS][MAX_PASSENGERS] = {{{0}}};
+
 
     printf("\nWelcome to the De La Salle University Arrows Express Line Embarkation System!\n\n");
 
