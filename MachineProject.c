@@ -1,6 +1,6 @@
 /*
 Programmed by: Marcus Timothy V. Ramos [12313408], Jon Regan S. Choa [12306282]
-Last modified: Mar. 27, 2025; 11:52PM
+Last modified: Mar. 29, 2025; 10:24PM
 Version: 3.1
 //-----------------------------------------------------------------------------------//
 Progress:
@@ -31,7 +31,7 @@ Ver 3.1
     int specialLCtr = 0;
 
 - added specialShuttleEntry() Function
-- saving to struct is still unavailable
+- saving to struct is now unavailable
 //-----------------------------------------------------------------------------------//
 
 Notes from the gdocs QnA (that might be helpful):
@@ -835,7 +835,7 @@ void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripN
     else {
         fscanf(trip, "%s", tripNoEntry);
         fscanf(trip, " %[^\n]s", embarkationTemp);
-        fscanf(trip, "%s %s %s  %c", lName, fName1, fName2, midIni);    
+        fscanf(trip, "%s %s %c", lName, fName1, midIni);    
         fscanf(trip, "%d", idNo);     
         fscanf(trip, "%d", priorityNo);  
         fscanf(trip, "%d", dropoffPoint); 
@@ -857,8 +857,8 @@ void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripN
         else{
             strcpy(embarkation, "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
 		}
-            strcat(fName1, " "); 
-            strcat(fName1, fName2);
+            // strcat(fName1, " "); 
+            // strcat(fName1, fName2);
 
             printf("\nManual Passenger Loading Details:\n\n");
             printf("Trip Number: %s\n", tripNoEntry);
@@ -1011,13 +1011,15 @@ void viewRecentTripFile(struct embarkationCard trips[][MAX_PASSENGERS], String5 
 		while (fscanf(trip, "%s", tripNoEntry) == 1){
 			
 		    fscanf(trip, " %[^\n]s", embarkationTemp); 
-		    fscanf(trip, "%s %s %s %c", lName, fName1, fName2, midIni);
+		    fscanf(trip, "%s %s %c", lName, fName1, midIni);
 		    fscanf(trip, "%d", idNo);
 		    fscanf(trip, "%d", priorityNo);
 		    fscanf(trip, "%d", dropoffPoint);
 		
 		    searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
 		    embarkationandDropOff(embarkationPoint, dropoffPoint, dropOff, searchresult);
+
+            printf("\n");
 		    
 		    if (searchresult == -1) {
 		        printf("Invalid trip number!\n");
@@ -1027,10 +1029,10 @@ void viewRecentTripFile(struct embarkationCard trips[][MAX_PASSENGERS], String5 
 	            strcpy(embarkation, "DLSU Manila Campus - South Gate Driveway");
 	        else
 	            strcpy(embarkation, "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
-	        
-	        strcat(fName1, " ");
-	        strcat(fName1, fName2);
 	
+            // strcat(fName1, " "); 
+            // strcat(fName1, fName2);
+
 	        printf("Trip Number: %s\n", tripNoEntry);
 	        printf("Embarkation Point: %s\n", embarkation);
 	        printf("Name: %s %s %c.\n", lName, fName1, *midIni);
@@ -1097,43 +1099,41 @@ void saveData(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], 
 
     trip = fopen(nameofFile, "a");
 
-    if(manilaCtr[8] == MAX_PASSENGERS) {
-        for (i = 0; i < MAX_PASSENGERS_SPECIAL; i++){
-            if (special_M[i].idNum != 0){ 
-                fprintf(trip, "%s\n", "Special Shuttle"); 
-                fprintf(trip, "%s\n", specialEmbarkationPt[0][i]); 
-                fprintf(trip, "%s, %s %c\n", special_M[i].name.laName, special_M[i].name.fName, special_M[i].name.mIni); // new entries in fprintf srting
-                fprintf(trip, "%d\n", special_M[i].idNum); 
-                fprintf(trip, "%d\n", special_M[i].priorityNum); 
-                fprintf(trip, "%d - %s\n\n", special_M[i].dropoffNum, specialDropOff[0][i]); 
-            }
-        }
-    }
+    // if(manilaCtr[8] == MAX_PASSENGERS) {
+    //     for (i = 0; i < MAX_PASSENGERS_SPECIAL; i++){
+    //         if (special_M[i].idNum != 0){ 
+    //             fprintf(trip, "%s\n", "Special Shuttle"); 
+    //             fprintf(trip, "%s\n", specialEmbarkationPt[0][i]); 
+    //             fprintf(trip, "%s, %s %c\n", special_M[i].name.laName, special_M[i].name.fName, special_M[i].name.mIni); // new entries in fprintf srting
+    //             fprintf(trip, "%d\n", special_M[i].idNum); 
+    //             fprintf(trip, "%d\n", special_M[i].priorityNum); 
+    //             fprintf(trip, "%d - %s\n\n", special_M[i].dropoffNum, specialDropOff[0][i]); 
+    //         }
+    //     }
+    // }
 
-    else if (lagunaCtr[10] == MAX_PASSENGERS) {
-        for (i = 0; i < MAX_PASSENGERS_SPECIAL; i++){
-            if (special_L[i].idNum != 0){ 
-                fprintf(trip, "%s\n", "Special Shuttle"); 
-                fprintf(trip, "%s\n", specialEmbarkationPt[1][i]); 
-                fprintf(trip, "%s, %s %c\n", special_L[i].name.laName, special_L[i].name.fName, special_L[i].name.mIni); // new entries in fprintf srting
-                fprintf(trip, "%d\n", special_L[i].idNum); 
-                fprintf(trip, "%d\n", special_L[i].priorityNum); 
-                fprintf(trip, "%d - %s\n\n", special_L[i].dropoffNum, specialDropOff[1][i]); 
-            }
-        }
-    }
+    // else if (lagunaCtr[10] == MAX_PASSENGERS) {
+    //     for (i = 0; i < MAX_PASSENGERS_SPECIAL; i++){
+    //         if (special_L[i].idNum != 0){ 
+    //             fprintf(trip, "%s\n", "Special Shuttle"); 
+    //             fprintf(trip, "%s\n", specialEmbarkationPt[1][i]); 
+    //             fprintf(trip, "%s, %s %c\n", special_L[i].name.laName, special_L[i].name.fName, special_L[i].name.mIni); // new entries in fprintf srting
+    //             fprintf(trip, "%d\n", special_L[i].idNum); 
+    //             fprintf(trip, "%d\n", special_L[i].priorityNum); 
+    //             fprintf(trip, "%d - %s\n\n", special_L[i].dropoffNum, specialDropOff[1][i]); 
+    //         }
+    //     }
+    // }
 
-    else {
-        for (i = 0; i < MAX_TRIPS; i++){
-            for (j = 0; j < MAX_PASSENGERS; j++){
-                if (trips[i][j].idNum != 0){ 
-                    fprintf(trip, "%s\n", tripNo[i]); 
-                    fprintf(trip, "%s\n", embarkationPoint[i][j]); 
-                    fprintf(trip, "%s, %s %c\n", trips[i][j].name.laName, trips[i][j].name.fName, trips[i][j].name.mIni); // new entries in fprintf srting
-                    fprintf(trip, "%d\n", trips[i][j].idNum); 
-                    fprintf(trip, "%d\n", trips[i][j].priorityNum); 
-                    fprintf(trip, "%d - %s\n\n", trips[i][j].dropoffNum, dropOff[i][j]); 
-                }
+    for (i = 0; i < MAX_TRIPS; i++){
+        for (j = 0; j < MAX_PASSENGERS; j++){
+            if (trips[i][j].idNum != 0){ 
+                fprintf(trip, "Trip Number: %s\n", tripNo[i]); 
+                fprintf(trip, "Embarkation Point: %s\n", embarkationPoint[i][j]); 
+                fprintf(trip, "Name: %s, %s %c.\n", trips[i][j].name.laName, trips[i][j].name.fName, trips[i][j].name.mIni); // new entries in fprintf srting
+                fprintf(trip, "ID Number: %d\n", trips[i][j].idNum); 
+                fprintf(trip, "Priority Number: %d\n", trips[i][j].priorityNum); 
+                fprintf(trip, "Drop-off Point: %d - %s\n\n", trips[i][j].dropoffNum, dropOff[i][j]); 
             }
         }
     }
