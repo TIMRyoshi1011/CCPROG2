@@ -483,6 +483,44 @@ void viewPassengerCount(struct embarkationCard trip[], String5 tripNoEntry) {
     printf("\n");
 }
 
+
+void viewDropoffPoint(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNoEntry, int searchresult) {
+    int dropOffCount[5] = {0};  // Maximum 4 drop-off points, index 0 unused
+    int i;
+    
+    for (i = 0; i < MAX_PASSENGERS; i++) {
+        if (trips[searchresult][i].idNum != 0) {
+            dropOffCount[trips[searchresult][i].dropoffNum]++;
+        }
+    }
+
+    // Display the drop-off summary
+    printf("\nDrop-off count for trip %s:\n", tripNoEntry);
+
+    if (searchresult == 0 || searchresult == 2 || searchresult == 4 || searchresult == 6 || searchresult == 8){
+        printf("1. Mamplasan Toll Exit: %d passengers\n", dropOffCount[1]);
+        printf("2. Phase 5, San Jose Village: %d passengers\n", dropOffCount[2]);
+        printf("3. Milagros Del Rosario (MRR) Building - East Canopy: %d passengers\n", dropOffCount[3]);
+    } 
+    else if (searchresult == 1 || searchresult == 3 || searchresult == 5 || searchresult == 7){
+        printf("1. Laguna Blvd. Guard House: %d passengers\n", dropOffCount[1]);
+        printf("2. Milagros Del Rosario (MRR) Building - East Canopy: %d passengers\n", dropOffCount[2]);
+    } 
+    else if (searchresult == 10 || searchresult == 12 || searchresult == 14 || searchresult == 16 || searchresult == 18){
+        printf("1. Petron Gasoline Station (Gil Puyat Ave): %d passengers\n", dropOffCount[1]);
+        printf("2. Gate 4: Gokongwei Gate: %d passengers\n", dropOffCount[2]);
+        printf("3. Gate 2: North Gate (HSSH): %d passengers\n", dropOffCount[3]);
+        printf("4. Gate 1: South Gate (LS Building Entrance): %d passengers\n", dropOffCount[4]);
+    } 
+    else{
+        printf("1. College of St. Benilde (CSB) along Taft Avenue: %d passengers\n", dropOffCount[1]);
+        printf("2. Gate 4: Gokongwei Gate: %d passengers\n", dropOffCount[2]);
+        printf("3. Gate 2: North Gate (HSSH): %d passengers\n", dropOffCount[3]);
+        printf("4. Gate 1: South Gate (LS Building Entrance): %d passengers\n", dropOffCount[4]);
+    }
+}
+
+
 void viewPassengerInfo(struct embarkationCard trip[], String5 tripNoEntry){
 
 	int i;
@@ -637,7 +675,13 @@ int main() {
                     break;
 
                 case 2:
-                    printf("View Drop off function\n");
+                    printf("Enter Trip Number (Case Sensitive): "); //view drop off point 
+                    scanf("%s", tripNoEntry);
+                    searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
+                    if (searchresult >= 0) 
+                        viewDropoffPoint(trips, tripNoEntry, searchresult);
+                    else
+                        printf("Invalid trip number. Please try again.\n");
                     break;
 
                 case 3: 
