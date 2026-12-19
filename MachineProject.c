@@ -1058,6 +1058,12 @@ viewPassengerInfo(struct embarkationCard trip[],
     getch();
 }
 
+/* This function calls the searchTripNumber() function to search if the inputted trip number is in the tripNo array
+@param tripNoEntry - the string containing the trip number
+@param tripNo - the string array containing all trip numbers
+@returns index of the trip number
+Pre-condition: this function will only be called if the user inputs 1, 2 or 3 from the arrows personnel menu 
+*/
 int 
 apmValidEntry(String5 tripNoEntry, 
             String5 tripNo[]) 
@@ -1244,6 +1250,7 @@ searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS],
     printf("Search Passenger Complete, press any key to return to Main Menu . . . ");
     getch(); 
 }
+
 /* This function allows the user to view a recent trip file after inputting the month and day of the text file that is saved
 @param trips[][MAX_PASSENGERS] - the structure where all trip data (trip number and passenger number) are stored
 @param tripNo[] - the string containing the trip number
@@ -1569,10 +1576,6 @@ int main() {
                     }
 
                     else {
-                        // while (manilaCtr[searchresult] == MAX_PASSENGERS) {
-                        //     printf("Trip %s is already full, redirecting to the next trip. . .\n", tripNo[searchresult]);
-                        //     searchresult++;
-                        // }
 
                         if(manilaCtr[searchresult] < MAX_PASSENGERS){
                             manilaCtr[searchresult]++;
@@ -1670,12 +1673,6 @@ int main() {
 
                     else {
                         lagunaIndex = searchresult - 9;
-
-                        // while (lagunaCtr[lagunaIndex] == MAX_PASSENGERS) {
-                        //     printf("Trip %s is already full, redirecting to the next trip. . .\n", tripNo[searchresult]);
-                        //     lagunaIndex++;
-                        //     searchresult++;
-                        // }
 
                         if(lagunaCtr[lagunaIndex] < MAX_PASSENGERS) {
                             lagunaCtr[lagunaIndex]++; 
