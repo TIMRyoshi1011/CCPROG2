@@ -1,7 +1,7 @@
 /*
 Programmed by: Marcus Timothy V. Ramos [12313408], Jon Regan S. Choa [12306282]
-Last modified: Mar. 10, 2025 around 5pm 
-Version: 1.1 (Update to the next version)
+Last modified: Mar. 11, 2025 
+Version: 1.2 (Update to the next version)
 */
 
 #include <stdio.h>
@@ -9,6 +9,7 @@ Version: 1.1 (Update to the next version)
 #include <stdlib.h> //for system("cls");
 
 #define MAX_PASSENGERS 13
+#define MAX_TRIPS 20
 
 typedef char String5[6];
 typedef char String8[9];
@@ -51,13 +52,24 @@ Notes:
 Changes:
 1. Added View passenger count function
 2. Initialized the embarkationCard structures in main (they were uninitialized)
-3. Added define MAX_PASSENGERS = 13
-4. Redid the passenger insertion in main (searchresult)
+3. Added define MAX_PASSENGERS 13, define MAX_TRIPS 20, adjusted values accordingly
+4. Redid the passenger insertion in main with a stored boolean value in order to kill the loop
 5. Added view passenger information
+1.2
 6. Change arrows personnel to switch function instead of if else
+7. Added search Passenger by last name
+8. Converted the embarkationCard structure to involve 2D ARRAY
+	- this means that searchresult is now in a 2d array so that there won't need to be 20 conditional statements,
+	thats too tedious. So tje trip number is now based on the search result. embarkationCard trip[searchresult][passenger]
+	In the main function
+	ugh i'm too tired, stayed up until 3 or 4 am to do num. 8 LOL
 Suggestions:
-Maybe we can make some arrays 2D so that it would be less tedious (not really a priority. if it aint broke don't fix lol)
 
+To do: 
+Load passenger via text file
+View drop-off count
+Load recent trip file (view only)
+Text files
 
 
 Schedule:
@@ -278,7 +290,7 @@ void embarkationCardEntry(String5 tripNoEntry, String5 tripNo[], int *priorityNo
     int tripNumber;
     char confirmation;
 
-    tripNumber = searchTripNumber(tripNoEntry, tripNo, 20);
+    tripNumber = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
 
     do {
         printf("Please Fill Up Your Embarkation Card:\n");
@@ -338,7 +350,7 @@ int tripNumberEntry(String5 tripNoEntry, String5 tripNo[]) {
     printf("Please Enter the Trip Number of the ride you wish to avail: ");
     do {
         scanf("%s", tripNoEntry);
-        searchResult = searchTripNumber(tripNoEntry, tripNo, 20);
+        searchResult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
 
         if(searchResult == -1)
             printf("That Trip Number is INVALID, Please Try Again: ");
@@ -438,18 +450,18 @@ int displayMainMenu() {
     return choice;
 }
 
-void viewPassengerCount(struct embarkationCard trip[], char tripNumber[]) {
+void viewPassengerCount(struct embarkationCard trip[], String5 tripNoEntry) {
 	
     int count = 0;
     int i;
     
     for (i = 0; i < MAX_PASSENGERS; i++) {
         if (trip[i].idNum != 0 && trip[i].priorityNum >= 1 && trip[i].priorityNum <= 6) {
-            count++; // Increases the count for each passenger
+            count++; 
         }
     }
-    printf("\nPassenger Count for %s: %d\n", tripNumber, count);
-	printf("Seating for %s\n", tripNumber);
+    printf("\nPassenger Count for %s: %d\n", tripNoEntry, count);
+	printf("Seating for %s\n", tripNoEntry);
     
     for (i = 0; i < MAX_PASSENGERS; i++) {
         if (trip[i].idNum != 0){
@@ -459,10 +471,10 @@ void viewPassengerCount(struct embarkationCard trip[], char tripNumber[]) {
 		printf("[O] "); // Available
 		
         if (i == 2 || i == 5 || i == 8 || i == 11){
-		printf("\n");
+		printf("\n"); // Formatting 
 		}
 		if (i == 12){
-			printf("[Driver]\n");
+			printf("[Driver]\n"); // Driver Seat
 		}
     }
     printf("Legend:\n");
@@ -471,11 +483,11 @@ void viewPassengerCount(struct embarkationCard trip[], char tripNumber[]) {
     printf("\n");
 }
 
-void viewPassengerInfo(struct embarkationCard trip[], char tripNumber[]){
+void viewPassengerInfo(struct embarkationCard trip[], String5 tripNoEntry){
 
 	int i;
 	int j; 	
-	int count = 1;
+	int count = 0;
 	int notEmpty = 0;
 	struct embarkationCard temp;
 	
@@ -484,39 +496,68 @@ void viewPassengerInfo(struct embarkationCard trip[], char tripNumber[]){
 		for (j = 0; j < MAX_PASSENGERS - i - 1; j++){
 			if (trip[j].priorityNum > trip[j + 1].priorityNum){
 				temp = trip[j];
-				trip[j] = trip[j+1];
-				trip[j+1] = temp;
+				trip[j] = trip[j + 1];
+				trip[j + 1] = temp;
 			}
 		}
 	}
 	
-	printf("Current Passengers in %s:\n", tripNumber);
+	printf("Current Passengers in %s:\n", tripNoEntry);
 	
 	for (i = 0; i < MAX_PASSENGERS; i++){
     if (trip[i].idNum != 0){
-        printf("%d: Name: %s %c. %s (ID No: %d, Priority No: %d)\n", count, trip[i].name.fName, trip[i].name.mIni, trip[i].name.laName, trip[i].idNum, trip[i].priorityNum);
-        count++;
+    	count++;
+        printf("Passnger %d: %s %c. %s (ID No: %d, Priority No: %d)\n", count, trip[i].name.fName, trip[i].name.mIni, trip[i].name.laName, trip[i].idNum, trip[i].priorityNum);
         notEmpty = 1;
         // Displays the name, ID number, priority number
     }
 }
-	if (!notEmpty)
+	if (!notEmpty) // Empty
     	printf("There are no passengers yet!\n");
 
 }
-int main() {
 
-	int terminated = 0;
+void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String50 lName) {
+   
+    int found = 0;
+    int i; 
+    int j;
+    int count = 0;
+    
+
+    for (i = 0; i < MAX_TRIPS; i++){
+        for (j = 0; j < MAX_PASSENGERS; j++) {
+            if (strcmp(trips[i][j].name.laName, lName) == 0){
+				count++;                
+                printf("Passenger %d: %s %c. %s in Trip Number %s.\n", count, trips[i][j].name.fName, trips[i][j].name.mIni, trips[i][j].name.laName, tripNo[i]);
+            	found = 1;
+            	// Displays passenger name along with trip number
+            }
+        }
+    }
+	
+    if (!found){ // Not found
+        printf("We searched far and wide, but %s is not in any of the trips.\n", lName);
+    }
+}
+
+
+int main() {
+    int terminated = 0;
 
     int mmchoice;
     int pmchoice;
     int apmchoice;
     int searchresult;
 
-    String5 tripNo[20] = {"AE101", "AE102", "AE103", "AE104", "AE105", "AE106", "AE107", "AE108", "AE109", "AE150", "AE151", "AE152", "AE153", "AE154", "AE155", "AE156", "AE157", "AE158", "AE159", "AE160"};
-    String8 fixedTime[20] = {"06:00 am", "07:30 am", "09:30 am", "11:00 am", "01:00 pm", "02:30 pm", "03:30 pm", "05:00 pm", "06:15 pm", "05:30 am", "05:45 am", "07:00 am", "07:30 am", "09:00 am", "11:00 am", "01:00 pm", "02:30 pm", "03:30 pm", "05:00 pm", "06:15 pm"};
+    String5 tripNo[MAX_TRIPS] = {"AE101", "AE102", "AE103", "AE104", "AE105", "AE106", "AE107", "AE108", "AE109", 
+                           "AE150", "AE151", "AE152", "AE153", "AE154", "AE155", "AE156", "AE157", "AE158", "AE159", "AE160"};
+    String8 fixedTime[MAX_TRIPS] = {"06:00 am", "07:30 am", "09:30 am", "11:00 am", "01:00 pm", "02:30 pm", 
+                             "03:30 pm", "05:00 pm", "06:15 pm", "05:30 am", "05:45 am", "07:00 am", 
+                             "07:30 am", "09:00 am", "11:00 am", "01:00 pm", "02:30 pm", "03:30 pm", 
+                             "05:00 pm", "06:15 pm"};
     String50 fixedRoute[2] = {"Manila to Laguna", "Laguna to Manila"};
-    
+
     String5 tripNoEntry;
 
     int priorityNo;
@@ -524,539 +565,118 @@ int main() {
     char midIni;
     int idNo;
     int dropoffPoint;
-
-	// initialized them 
-    struct embarkationCard tripAE101[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE102[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE103[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE104[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE105[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE106[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE107[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE108[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE109[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE150[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE151[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE152[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE153[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE154[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE155[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE156[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE157[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE158[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE159[MAX_PASSENGERS] = {0};
-	struct embarkationCard tripAE160[MAX_PASSENGERS] = {0};
-
-
 	
+	// initialized and converted to 2d ARRAY
+    struct embarkationCard trips[MAX_TRIPS][MAX_PASSENGERS] = {0}; 
+
     printf("\nWelcome to the De La Salle University Arrows Express Line Embarkation System!\n\n");
 
     do {
         mmchoice = displayMainMenu();
 
-        if(mmchoice == 1) {
+        if (mmchoice == 1) {
             printf("\n");
             pmchoice = displayPassengerMenu();
 
             if (pmchoice == 1) {
                 system("cls");
                 printf("Here is the schedule of the Arrows Express Line\n");
-                displayTripNumber(tripNo, fixedTime, 20, fixedRoute);
+                displayTripNumber(tripNo, fixedTime, MAX_TRIPS, fixedRoute);
                 printf("\n");
+
                 searchresult = tripNumberEntry(tripNoEntry, tripNo);
                 system("cls");
-                
-                printf("\nYou have chosen the trip %s, ETD: %s, Route: ", tripNo[searchresult], fixedTime[searchresult]);
 
-                if (searchresult < 9)
+                printf("\nYou have chosen the trip %s, ETD: %s, Route: %s\n", tripNo[searchresult], fixedTime[searchresult]); 
+                       
+                    if (searchresult < 9)
                     printf("%s\n", fixedRoute[0]);
 
-                else 
+                	else 
                     printf("%s\n", fixedRoute[1]);
-
+                    
                 printf("\n=========================================================================\n\n");
-                
+
                 embarkationCardEntry(tripNoEntry, tripNo, &priorityNo, lName, fName1, fName2, &midIni, &idNo, &dropoffPoint);
-                
-                if (searchresult == 0) {
-                   int i; 
-				   int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE101[i].idNum == 0 && stored == 0){ // While there's an empty seat and no passenger stored yet there
-					        tripAE101[i].priorityNum = priorityNo;
-					        strcpy(tripAE101[i].name.fName, fName1);
-					        tripAE101[i].name.mIni = midIni;
-					        strcpy(tripAE101[i].name.laName, lName);
-					        tripAE101[i].idNum = idNo;
-					        tripAE101[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
 
-                    //insert codes in making a text file here
+                int i; 
+				int stored = 0;
+                for (i = 0; i < MAX_PASSENGERS; i++) {
+                    if (trips[searchresult][i].idNum == 0 && stored == 0) {  
+                        trips[searchresult][i].priorityNum = priorityNo;
+                        strcpy(trips[searchresult][i].name.fName, fName1);
+                        trips[searchresult][i].name.mIni = midIni;
+                        strcpy(trips[searchresult][i].name.laName, lName);
+                        trips[searchresult][i].idNum = idNo;
+                        trips[searchresult][i].dropoffNum = dropoffPoint;
+                        stored = 1;
+                        // text file?
+                    }
                 }
 
-                else if (searchresult == 1) {
-                	
-                   int i; 
-				   int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE102[i].idNum == 0 && stored == 0){ 
-					        tripAE102[i].priorityNum = priorityNo;
-					        strcpy(tripAE102[i].name.fName, fName1);
-					        tripAE102[i].name.mIni = midIni;
-					        strcpy(tripAE102[i].name.laName, lName);
-					        tripAE102[i].idNum = idNo;
-					        tripAE102[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 2) {
-                	
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE103[i].idNum == 0 && stored == 0){ 
-					        tripAE103[i].priorityNum = priorityNo;
-					        strcpy(tripAE103[i].name.fName, fName1);
-					        tripAE103[i].name.mIni = midIni;
-					        strcpy(tripAE103[i].name.laName, lName);
-					        tripAE103[i].idNum = idNo;
-					        tripAE103[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 3) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE104[i].idNum == 0 && stored == 0){ 
-					        tripAE104[i].priorityNum = priorityNo;
-					        strcpy(tripAE104[i].name.fName, fName1);
-					        tripAE104[i].name.mIni = midIni;
-					        strcpy(tripAE104[i].name.laName, lName);
-					        tripAE104[i].idNum = idNo;
-					        tripAE104[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 4) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE105[i].idNum == 0 && stored == 0){ 
-					        tripAE105[i].priorityNum = priorityNo;
-					        strcpy(tripAE105[i].name.fName, fName1);
-					        tripAE105[i].name.mIni = midIni;
-					        strcpy(tripAE105[i].name.laName, lName);
-					        tripAE105[i].idNum = idNo;
-					        tripAE105[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 5) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE106[i].idNum == 0 && stored == 0){ 
-					        tripAE106[i].priorityNum = priorityNo;
-					        strcpy(tripAE106[i].name.fName, fName1);
-					        tripAE106[i].name.mIni = midIni;
-					        strcpy(tripAE106[i].name.laName, lName);
-					        tripAE106[i].idNum = idNo;
-					        tripAE106[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 6) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE107[i].idNum == 0 && stored == 0){ 
-					        tripAE107[i].priorityNum = priorityNo;
-					        strcpy(tripAE107[i].name.fName, fName1);
-					        tripAE107[i].name.mIni = midIni;
-					        strcpy(tripAE107[i].name.laName, lName);
-					        tripAE107[i].idNum = idNo;
-					        tripAE107[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 7) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE108[i].idNum == 0 && stored == 0){ 
-					        tripAE108[i].priorityNum = priorityNo;
-					        strcpy(tripAE108[i].name.fName, fName1);
-					        tripAE108[i].name.mIni = midIni;
-					        strcpy(tripAE108[i].name.laName, lName);
-					        tripAE108[i].idNum = idNo;
-					        tripAE108[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 8) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE109[i].idNum == 0 && stored == 0){ 
-					        tripAE109[i].priorityNum = priorityNo;
-					        strcpy(tripAE109[i].name.fName, fName1);
-					        tripAE109[i].name.mIni = midIni;
-					        strcpy(tripAE109[i].name.laName, lName);
-					        tripAE109[i].idNum = idNo;
-					        tripAE109[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 9) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE150[i].idNum == 0 && stored == 0){ 
-					        tripAE150[i].priorityNum = priorityNo;
-					        strcpy(tripAE150[i].name.fName, fName1);
-					        tripAE150[i].name.mIni = midIni;
-					        strcpy(tripAE150[i].name.laName, lName);
-					        tripAE150[i].idNum = idNo;
-					        tripAE150[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 10) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE151[i].idNum == 0 && stored == 0){ 
-					        tripAE151[i].priorityNum = priorityNo;
-					        strcpy(tripAE151[i].name.fName, fName1);
-					        tripAE151[i].name.mIni = midIni;
-					        strcpy(tripAE151[i].name.laName, lName);
-					        tripAE151[i].idNum = idNo;
-					        tripAE151[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 11) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE152[i].idNum == 0 && stored == 0){ 
-					        tripAE152[i].priorityNum = priorityNo;
-					        strcpy(tripAE152[i].name.fName, fName1);
-					        tripAE152[i].name.mIni = midIni;
-					        strcpy(tripAE152[i].name.laName, lName);
-					        tripAE152[i].idNum = idNo;
-					        tripAE152[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 12) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE153[i].idNum == 0 && stored == 0){ 
-					        tripAE153[i].priorityNum = priorityNo;
-					        strcpy(tripAE153[i].name.fName, fName1);
-					        tripAE153[i].name.mIni = midIni;
-					        strcpy(tripAE153[i].name.laName, lName);
-					        tripAE153[i].idNum = idNo;
-					        tripAE153[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 13) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE154[i].idNum == 0 && stored == 0){ 
-					        tripAE154[i].priorityNum = priorityNo;
-					        strcpy(tripAE154[i].name.fName, fName1);
-					        tripAE154[i].name.mIni = midIni;
-					        strcpy(tripAE154[i].name.laName, lName);
-					        tripAE154[i].idNum = idNo;
-					        tripAE154[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 14) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE155[i].idNum == 0 && stored == 0){ 
-					        tripAE155[i].priorityNum = priorityNo;
-					        strcpy(tripAE155[i].name.fName, fName1);
-					        tripAE155[i].name.mIni = midIni;
-					        strcpy(tripAE155[i].name.laName, lName);
-					        tripAE155[i].idNum = idNo;
-					        tripAE155[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 15) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE156[i].idNum == 0 && stored == 0){ 
-					        tripAE156[i].priorityNum = priorityNo;
-					        strcpy(tripAE156[i].name.fName, fName1);
-					        tripAE156[i].name.mIni = midIni;
-					        strcpy(tripAE156[i].name.laName, lName);
-					        tripAE156[i].idNum = idNo;
-					        tripAE156[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 16) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE157[i].idNum == 0 && stored == 0){ 
-					        tripAE157[i].priorityNum = priorityNo;
-					        strcpy(tripAE157[i].name.fName, fName1);
-					        tripAE157[i].name.mIni = midIni;
-					        strcpy(tripAE157[i].name.laName, lName);
-					        tripAE157[i].idNum = idNo;
-					        tripAE157[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 17) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE158[i].idNum == 0 && stored == 0){ 
-					        tripAE158[i].priorityNum = priorityNo;
-					        strcpy(tripAE158[i].name.fName, fName1);
-					        tripAE158[i].name.mIni = midIni;
-					        strcpy(tripAE158[i].name.laName, lName);
-					        tripAE158[i].idNum = idNo;
-					        tripAE158[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 18) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE159[i].idNum == 0 && stored == 0){ 
-					        tripAE159[i].priorityNum = priorityNo;
-					        strcpy(tripAE159[i].name.fName, fName1);
-					        tripAE159[i].name.mIni = midIni;
-					        strcpy(tripAE159[i].name.laName, lName);
-					        tripAE159[i].idNum = idNo;
-					        tripAE159[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                else if (searchresult == 19) {
-                    int i; 
-				   	int stored = 0; 
-					for (i = 0; i < MAX_PASSENGERS; i++) { 
-					    if (tripAE160[i].idNum == 0 && stored == 0){ 
-					        tripAE160[i].priorityNum = priorityNo;
-					        strcpy(tripAE160[i].name.fName, fName1);
-					        tripAE160[i].name.mIni = midIni;
-					        strcpy(tripAE160[i].name.laName, lName);
-					        tripAE160[i].idNum = idNo;
-					        tripAE160[i].dropoffNum = dropoffPoint;
-					        stored = 1; 
-					    }
-					}
-                    //insert codes in making a text file here
-                }
-
-                //insert else statement for special shuttle here
                 system("cls");
             }
-            printf("\n");     
+            printf("\n");
         }
 
-        else if(mmchoice == 2) {
-            
+        else if (mmchoice == 2) {
             printf("\n");
             apmchoice = displayArrowsPersonnelMenu();
-			
-			switch(apmchoice){
-            case 1:{ // View Passenger Count
-			    printf("Enter Trip Number (Case Sensitive): ");
-				scanf("%s", tripNoEntry);
-						
-			  	if (strcmp(tripNoEntry, "AE101") == 0) 
-					viewPassengerCount(tripAE101, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE102") == 0) 
-					viewPassengerCount(tripAE102, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE103") == 0) 
-					viewPassengerCount(tripAE103, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE104") == 0) 
-					viewPassengerCount(tripAE104, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE105") == 0) 
-					viewPassengerCount(tripAE105, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE106") == 0) 
-					viewPassengerCount(tripAE106, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE107") == 0) 
-					viewPassengerCount(tripAE107, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE108") == 0) 
-					viewPassengerCount(tripAE108, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE109") == 0) 
-					viewPassengerCount(tripAE109, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE150") == 0) 
-					viewPassengerCount(tripAE150, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE151") == 0) 
-					viewPassengerCount(tripAE151, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE152") == 0) 
-					viewPassengerCount(tripAE152, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE153") == 0) 
-					viewPassengerCount(tripAE153, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE154") == 0) 
-					viewPassengerCount(tripAE154, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE155") == 0) 
-					viewPassengerCount(tripAE155, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE156") == 0) 
-					viewPassengerCount(tripAE156, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE157") == 0) 
-					viewPassengerCount(tripAE157, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE158") == 0) 
-					viewPassengerCount(tripAE158, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE159") == 0) 
-					viewPassengerCount(tripAE159, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE160") == 0) 
-					viewPassengerCount(tripAE160, tripNoEntry);
-			    else 
-					printf("Invalid trip number. Please try again.\n");
-				break;
-}
 
-            case 2: 
-            	printf("View Drop off function");
-            	break;
+            switch (apmchoice) {
+                case 1: 
+                    printf("Enter Trip Number (Case Sensitive): ");
+                    scanf("%s", tripNoEntry);
+                    searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
+                    // this will get the trip number based on search result, without the conditional statments
+                    // (it goes straight into the array)
+                    if (searchresult >= 0) 
+                        viewPassengerCount(trips[searchresult], tripNoEntry);
+                    else
+                        printf("Invalid trip number. Please try again.\n");
+                    break;
 
-            case 3:{  // View Passenger Info
-    			printf("Enter trip number (Case Sensitive): ");
-			    scanf("%s", tripNoEntry);
-			
-			    if (strcmp(tripNoEntry, "AE101") == 0) 
-					viewPassengerInfo(tripAE101, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE102") == 0) 
-					viewPassengerInfo(tripAE102, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE103") == 0) 
-					viewPassengerInfo(tripAE103, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE104") == 0) 
-					viewPassengerInfo(tripAE104, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE105") == 0) 
-					viewPassengerInfo(tripAE105, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE106") == 0) 
-					viewPassengerInfo(tripAE106, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE107") == 0) 
-					viewPassengerInfo(tripAE107, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE108") == 0) 
-					viewPassengerInfo(tripAE108, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE109") == 0) 
-					viewPassengerInfo(tripAE109, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE150") == 0) 
-					viewPassengerInfo(tripAE150, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE151") == 0) 
-					viewPassengerInfo(tripAE151, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE152") == 0) 
-					viewPassengerInfo(tripAE152, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE153") == 0) 
-					viewPassengerInfo(tripAE153, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE154") == 0) 
-					viewPassengerInfo(tripAE154, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE155") == 0) 
-					viewPassengerInfo(tripAE155, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE156") == 0) 
-					viewPassengerInfo(tripAE156, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE157") == 0) 
-					viewPassengerInfo(tripAE157, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE158") == 0) 
-					viewPassengerInfo(tripAE158, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE159") == 0) 
-					viewPassengerInfo(tripAE159, tripNoEntry);
-			    else if (strcmp(tripNoEntry, "AE160") == 0) 
-					viewPassengerInfo(tripAE160, tripNoEntry);
-			    else 
-					printf("Invalid trip number. Please try again.\n");
-				break;
-				}
-          	case 4:
-           		printf("Load Passenger (single)\n");
-           		break;
+                case 2:
+                    printf("View Drop off function\n");
+                    break;
 
-        	case 5:
-				printf("Search Passenger\n"); 
-				break;
-				
-            case 6:
-            	printf("Load Recent Trip File\n");
-            	break;
-            
-			case 7:
-				printf("Exiting Program...\n");
-				terminated = 1;
-				break;
-				
-			default: 
-				printf("Invalid option. Please try again.\n");
+                case 3: 
+                    printf("Enter Trip Number (Case Sensitive): ");
+                    scanf("%s", tripNoEntry);
+                    searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
+                    if (searchresult >= 0) 
+                        viewPassengerInfo(trips[searchresult], tripNoEntry);
+                    else
+                        printf("Invalid trip number. Please try again.\n");
+                    break;
+
+                case 4:
+                    printf("Load Passenger (single)\n");
+                    break;
+
+                case 5:
+                	printf("Search Passenger by Last Name: ");
+                	scanf("%s", lName);
+                    searchPassenger(trips, tripNo, lName);
+                    break;
+
+                case 6:
+                    printf("Load Recent Trip File\n");
+                    break;
+
+                case 7:
+                    printf("Exiting Program...\n");
+                    terminated = 1;
+                    break;
+
+                default:
+                    printf("Invalid option. Please try again.\n");
+            }
         }
-	}
-    } while(mmchoice != 3 && !terminated);
+    } while (mmchoice != 3 && !terminated);
+
     printf("\nThank you for using the Arrows Express Line Embarkation System!\n");
 
     return 0;
 }
+
