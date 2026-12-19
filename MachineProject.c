@@ -154,6 +154,9 @@ int main() {
                         printf("You have chosen the trip %s, ETD: %s\n\n", tripNo[searchresult], fixedTime[searchresult]);
                         emabarkationCardEntry(&entry);
                     }
+                    else
+                        printf("\nInvalid Choice.\n");
+                    
                     
                     
                 }
