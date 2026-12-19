@@ -1,12 +1,13 @@
 /*
 Programmed by: Marcus Timothy V. Ramos [12313408], Jon Regan S. Choa [12306282]
-Last modified: Mar. 11, 2025 
-Version: 1.2 (Update to the next version)
+Last modified: Mar. 16, 2025; 10:07PM
+Version: 2.3 (Update to the next version)
 */
 
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h> //for system("cls");
+#include <conio.h> //for getch();
 
 #define MAX_PASSENGERS 13
 #define MAX_TRIPS 20
@@ -28,16 +29,23 @@ struct embarkationCard {
     int dropoffNum;
 };
 
-/*
-Notes:
+/*Notes:
+
+- in view passenger count, X moves downward after using the other features and then coming back to 1 in Arrows Personnel Express
+
+
+- Arrows Express Personnel Features is 80% complete
+- Option 4 and 6 is still unavailable
+
 - special shuttle (worst case scenario) is still unavailable
 - option 3 in main menu should not end the program but rather end the day (fix this on the 3rd week)
-- Passenger Features is 80% complete
-- missing are text files and special shuttle assignment
-- Priority levels are still not fixed (do this on the 3rd week)
+- Passenger Features is 95% complete
+- missing are some text files (in aarows personnel menu) and special shuttle assignment
+- Priority levels most likely implemented (finalize this on the 3rd week)
 - ALL invalid inputs are now fixed (can still test just to be sure)
+
 - to test each information inputted, can use these codes (Note: put these before i++; and make sure to 
-    comment out systm("cls"); before using the codes, and change the name according to trip number)
+    comment out system("cls"); before using the codes, and change the name according to trip number)
 
     printf("\n");
     printf("Final in struct (For AE101 only):\n");
@@ -47,7 +55,7 @@ Notes:
     printf("Drop-off Point: %d\n\n", tripAE101[i].dropoffNum);
 
 - Feature for both types is still unavailable (notification if the trip is full) (do this on the 3rd week)
-- Arrows Express Personnel Features is still unavailable (start this after Hands-On Exam #2, must finish on that week, max=50%)
+
 
 Changes:
 1. Added View passenger count function
@@ -71,6 +79,9 @@ View drop-off count
 Load recent trip file (view only)
 Text files
 
+Ver. 2.3 Patch Notes:
+1. Changed the UI for Arrows Personnel Menu
+2. Added the files after encoding passenger information (name of file must be changed)
 
 Schedule:
 1. Finish Arrows Express Personnel Features after HOE#2
@@ -211,21 +222,11 @@ char nameEntry(String50 lName, String50 fName1, String50 fName2) {
 
     printf("\n");
 
-    printf("Enter First Name 1: ");
+    printf("Note: can type up to 2 first names (add space), type NA after space if you have only 1 first name\n");
+    printf("Enter First Name: ");
     do {
-        scanf("%s", fName1);
+        scanf("%s %s", fName1, fName2);
         readEntry = strcmp(fName1, "A");
-
-        if(readEntry == -1)
-            printf("INVALID Name, Please Type Again: ");
-
-    } while(readEntry == -1);
-
-    printf("Note: type NA if you have only 1 First Name\n");
-    printf("Enter First Name 2: ");
-    do {
-        scanf("%s", fName2);
-        readEntry = strcmp(fName2, "A");
 
         if(readEntry == -1)
             printf("INVALID Name, Please Type Again: ");
@@ -320,9 +321,32 @@ void embarkationCardEntry(String5 tripNoEntry, String5 tripNo[], int *priorityNo
 
 
         if(strcmp(fName2, "NA") == 0)
-            strcpy(fName2, "\b\0");
+            strcpy(fName2, "\0");
 
-        strcat(fName1, " ");
+        else if(strcmp(fName2, "na") == 0)
+            strcpy(fName2, "\0");
+
+        else if(strcmp(fName2, "Na") == 0)
+            strcpy(fName2, "\0");
+
+        else if(strcmp(fName2, "N/A") == 0)
+            strcpy(fName2, "\0");
+
+        else if(strcmp(fName2, "n/a") == 0)
+            strcpy(fName2, "\0");
+        
+        else if(strcmp(fName2, "N/a") == 0)
+            strcpy(fName2, "\0");
+        
+        else if(strcmp(fName2, "N") == 0)
+            strcpy(fName2, "\0");
+        
+        else if(strcmp(fName2, "n") == 0)
+            strcpy(fName2, "\0");
+
+        else
+            strcat(fName1, " ");
+
         strcat(fName1, fName2);
 
         printf("\nPlease Confirm if details are correct:\n\n");
@@ -377,7 +401,7 @@ void displayTripNumber(String5 tripNo[], String8 fixedTime[], int size, String50
             printf("\t\t\t\t|\n----------------|-----------------------|-------------------------------|\n");
 
         else if (i == 14)
-        printf("\t%s\t|\n", fixedRoute[1]);
+            printf("\t%s\t|\n", fixedRoute[1]);
 
         else 
             printf("\t\t\t\t|\n");
@@ -461,8 +485,15 @@ void viewPassengerCount(struct embarkationCard trip[], String5 tripNoEntry) {
         }
     }
     printf("\nPassenger Count for %s: %d\n", tripNoEntry, count);
-	printf("Seating for %s\n", tripNoEntry);
-    
+
+    printf("\n");
+    printf("Legend:\n");
+    printf("X - Taken\n");
+    printf("O - Available\n");
+    printf("\n");
+
+	printf("Seating for Trip %s\n", tripNoEntry);
+
     for (i = 0; i < MAX_PASSENGERS; i++) {
         if (trip[i].idNum != 0){
 		printf("[X] "); // Taken
@@ -477,12 +508,11 @@ void viewPassengerCount(struct embarkationCard trip[], String5 tripNoEntry) {
 			printf("[Driver]\n"); // Driver Seat
 		}
     }
-    printf("Legend:\n");
-    printf("X - Taken\n");
-    printf("O - Available\n");
+    
     printf("\n");
+    printf("View Passenger Count Complete, press any key to return to Main Menu . . . ");
+    getch(); 
 }
-
 
 void viewDropoffPoint(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNoEntry, int searchresult) {
     int dropOffCount[5] = {0};  // Maximum 4 drop-off points, index 0 unused
@@ -518,8 +548,11 @@ void viewDropoffPoint(struct embarkationCard trips[][MAX_PASSENGERS], String5 tr
         printf("3. Gate 2: North Gate (HSSH): %d passengers\n", dropOffCount[3]);
         printf("4. Gate 1: South Gate (LS Building Entrance): %d passengers\n", dropOffCount[4]);
     }
-}
 
+    printf("\n");
+    printf("View Drop-Off Point Complete, press any key to return to Main Menu . . . ");
+    getch(); 
+}
 
 void viewPassengerInfo(struct embarkationCard trip[], String5 tripNoEntry){
 
@@ -540,7 +573,7 @@ void viewPassengerInfo(struct embarkationCard trip[], String5 tripNoEntry){
 		}
 	}
 	
-	printf("Current Passengers in %s:\n", tripNoEntry);
+	printf("\nCurrent Passengers in %s:\n", tripNoEntry);
 	
 	for (i = 0; i < MAX_PASSENGERS; i++){
     if (trip[i].idNum != 0){
@@ -553,6 +586,9 @@ void viewPassengerInfo(struct embarkationCard trip[], String5 tripNoEntry){
 	if (!notEmpty) // Empty
     	printf("There are no passengers yet!\n");
 
+    printf("\n");
+    printf("View Passenger Information Complete, press any key to return to Main Menu . . . ");
+    getch(); 
 }
 
 void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String50 lName) {
@@ -567,7 +603,7 @@ void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tri
         for (j = 0; j < MAX_PASSENGERS; j++) {
             if (strcmp(trips[i][j].name.laName, lName) == 0){
 				count++;                
-                printf("Passenger %d: %s %c. %s in Trip Number %s.\n", count, trips[i][j].name.fName, trips[i][j].name.mIni, trips[i][j].name.laName, tripNo[i]);
+                printf("\nPassenger %d: %s %c. %s in Trip Number %s.", count, trips[i][j].name.fName, trips[i][j].name.mIni, trips[i][j].name.laName, tripNo[i]);
             	found = 1;
             	// Displays passenger name along with trip number
             }
@@ -575,10 +611,29 @@ void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tri
     }
 	
     if (!found){ // Not found
-        printf("We searched far and wide, but %s is not in any of the trips.\n", lName);
+        printf("\nWe searched far and wide, but %s is not in any of the trips.\n", lName);
     }
+
+    printf("\n");
+    printf("Search Passenger Complete, press any key to return to Main Menu . . . ");
+    getch(); 
 }
 
+int apmValidEntry(String5 tripNoEntry, String5 tripNo[]) {
+    int searchresult;
+
+    printf("Enter Trip Number (Case Sensitive): ");
+    do {
+        scanf("%s", tripNoEntry);
+        searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
+
+        if (searchresult -1) 
+            printf("Invalid trip number. Please try again: ");
+
+    } while(searchresult -1);
+
+    return searchresult;
+}
 
 int main() {
     int terminated = 0;
@@ -605,7 +660,9 @@ int main() {
     int dropoffPoint;
 	
 	// initialized and converted to 2d ARRAY
-    struct embarkationCard trips[MAX_TRIPS][MAX_PASSENGERS] = {0}; 
+    struct embarkationCard trips[MAX_TRIPS][MAX_PASSENGERS]; //= {0}; - causes a warning
+
+    FILE *trip;
 
     printf("\nWelcome to the De La Salle University Arrows Express Line Embarkation System!\n\n");
 
@@ -625,13 +682,13 @@ int main() {
                 searchresult = tripNumberEntry(tripNoEntry, tripNo);
                 system("cls");
 
-                printf("\nYou have chosen the trip %s, ETD: %s, Route: %s\n", tripNo[searchresult], fixedTime[searchresult]); 
+                printf("\nYou have chosen the trip %s, ETD: %s, Route: ", tripNo[searchresult], fixedTime[searchresult]); 
                        
                     if (searchresult < 9)
-                    printf("%s\n", fixedRoute[0]);
+                        printf("%s\n", fixedRoute[0]);
 
                 	else 
-                    printf("%s\n", fixedRoute[1]);
+                        printf("%s\n", fixedRoute[1]);
                     
                 printf("\n=========================================================================\n\n");
 
@@ -648,13 +705,28 @@ int main() {
                         trips[searchresult][i].idNum = idNo;
                         trips[searchresult][i].dropoffNum = dropoffPoint;
                         stored = 1;
-                        // text file?
+                        
+                        trip = fopen("Trip-dd-mm-yyyy.txt", "a");
+                        
+                        fprintf(trip, "Trip Number: %s\n", tripNoEntry);
+                        fprintf(trip, "Embarkation Point: ____\n");
+                        fprintf(trip, "Passenger Name: %s %c. %s\n", trips[searchresult][i].name.fName, trips[searchresult][i].name.mIni, trips[searchresult][i].name.laName);
+                        fprintf(trip, "ID Number: %d\n", trips[searchresult][i].idNum);
+                        fprintf(trip, "Priority Number: %d\n", trips[searchresult][i].priorityNum);
+                        fprintf(trip, "Drop-Off Point: %d\n\n", trips[searchresult][i].dropoffNum); 
+
+                        // printf("Trips for Day %d:\n", dayNo);
+                        // printf("Trip Number: %s\n", tripNoEntry);
+                        // printf("Embarkation Point: ____\n");
+                        // printf("Passenger Name: %s\n", trips[searchresult][i].name.fName);
+                        // printf("ID Number: %d\n", trips[searchresult][i].idNum);
+                        // printf("Drop-Off Point: %d\n", trips[searchresult][i].dropoffNum); 
+
+                        fclose(trip);
                     }
                 }
-
-                system("cls");
             }
-            printf("\n");
+            system("cls");
         }
 
         else if (mmchoice == 2) {
@@ -663,35 +735,23 @@ int main() {
 
             switch (apmchoice) {
                 case 1: 
-                    printf("Enter Trip Number (Case Sensitive): ");
-                    scanf("%s", tripNoEntry);
-                    searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
+                    system("cls");
+                    searchresult = apmValidEntry(tripNoEntry, tripNo);
                     // this will get the trip number based on search result, without the conditional statments
                     // (it goes straight into the array)
-                    if (searchresult >= 0) 
-                        viewPassengerCount(trips[searchresult], tripNoEntry);
-                    else
-                        printf("Invalid trip number. Please try again.\n");
+                    viewPassengerCount(trips[searchresult], tripNoEntry);
                     break;
 
                 case 2:
-                    printf("Enter Trip Number (Case Sensitive): "); //view drop off point 
-                    scanf("%s", tripNoEntry);
-                    searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
-                    if (searchresult >= 0) 
-                        viewDropoffPoint(trips, tripNoEntry, searchresult);
-                    else
-                        printf("Invalid trip number. Please try again.\n");
+                    system("cls");
+                    searchresult = apmValidEntry(tripNoEntry, tripNo);
+                    viewDropoffPoint(trips, tripNoEntry, searchresult);
                     break;
 
                 case 3: 
-                    printf("Enter Trip Number (Case Sensitive): ");
-                    scanf("%s", tripNoEntry);
-                    searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
-                    if (searchresult >= 0) 
-                        viewPassengerInfo(trips[searchresult], tripNoEntry);
-                    else
-                        printf("Invalid trip number. Please try again.\n");
+                    system("cls");
+                    searchresult = apmValidEntry(tripNoEntry, tripNo);
+                    viewPassengerInfo(trips[searchresult], tripNoEntry);
                     break;
 
                 case 4:
@@ -699,6 +759,7 @@ int main() {
                     break;
 
                 case 5:
+                    system("cls");
                 	printf("Search Passenger by Last Name: ");
                 	scanf("%s", lName);
                     searchPassenger(trips, tripNo, lName);
@@ -708,14 +769,15 @@ int main() {
                     printf("Load Recent Trip File\n");
                     break;
 
-                case 7:
-                    printf("Exiting Program...\n");
-                    terminated = 1;
-                    break;
+                // case 7:
+                //     printf("Exiting Program...\n");
+                //     terminated = 1;
+                //     break;                                  // Inputting 7 causes the program to end, comment out for now
 
-                default:
-                    printf("Invalid option. Please try again.\n");
+                // default:
+                //     printf("Invalid option. Please try again.\n");       invalid inputs are in displayArrowsPersonnelMenu() func
             }
+            system("cls");
         }
     } while (mmchoice != 3 && !terminated);
 
@@ -723,4 +785,3 @@ int main() {
 
     return 0;
 }
-
