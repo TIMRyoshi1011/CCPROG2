@@ -1,64 +1,98 @@
 /*
 Programmed by: Marcus Timothy V. Ramos [12313408], Jon Regan S. Choa [12306282]
-Last modified: Mar. 20, 2025; 12:28PM
-Version: 2.5 (Update to the next version)
-
-
-
-  Notes:
-Arrows Express Personnel Features is 85% complete
-- Option 6 is still unavailable
-- special shuttle (worst case scenario) is still unavailable
-- option 3 in main menu should not end the program but rather end the day (fix this on the 3rd week)
-
-Passenger Features is 95% complete
-- missing are some text files (in aarows personnel menu) and special shuttle assignment
-- Priority levels most likely implemented (finalize this on the 3rd week)
-- ALL invalid inputs are now fixed (can still test just to be sure)
-- Feature for both types is still unavailable (notification if the trip is full) (do this on the 3rd week)
-
+Last modified: Mar. 26, 2025; 11:50AM
+Version: 2.6 (Update to the next version)
+//-----------------------------------------------------------------------------------//
+Progress:
+- Arrows Express Personnel Features is 90% complete
+- Passenger Features is 90% complete
+//-----------------------------------------------------------------------------------//
+Schedule:
+1. Finish Feature for both types and fixing of other features (can do bonus feature if there's extra time)
+2. Do some finishing touches, testing, debugging, adding comments, and making of the test script
+//-----------------------------------------------------------------------------------//
+To do:
+- apm option 6.
+- special shuttle (worst case scenario)
+- notification if trip is full
+- priority level (using sort algorithm)
+//-----------------------------------------------------------------------------------//
+Updates: 
 Ver. 2.3 Patch Notes:
 1. Changed the UI for Arrows Personnel Menu
 2. Added the files after encoding passenger information 
-3. Name of file is now dependent of the date
 
 Ver. 2.4
- - FIxed the view passenger info bug where it goes to the bottom
+ - Fixed the view passenger info bug where it goes to the bottom
 
 Ver 2.5
 Load passenger is now complete, just make a text file with the details (load.txt)
 I moved the save to text file on option 7 apm, according to the specs
 DEBUGGING
 
-To do:
-- apm option 6.
-- special shuttle (worst case scenario)
-- option 3 on main menu should end the day, not terminate
+Ver 2.6
+- changed typedef char String50[51] to typedef char String100[101]
+- changed order in typedef struct {} fullName; (last name first)
+- removed String100 embarkationPoint; (no need in embarkation card [from the specs pdf])
+- removed conditions in idNoEntry() (assumed id no. input is valid from QnA)
+- new function entry: embarkationandDropOff()
+- added parameters in embarkationCardEntry()
+- called embarkationandDropOff() in embarkationCardEntry() and loadPassenger()
+- Changed order and added elements to confirmation of details in embarkationCardEntry()
+- added parameters in saveData()
+- added elements in fprintf in saveData()
+- added variable String100 embarkationPoint; String100 dropOff; in main() (made them into arrays) and changed order of variables
+- changed order of storing elements to embarakation card in structure in main() and removed embarkationPoint (no need, from the specs pdf)
+- removed fscanf(trip, " %[^\n]s", embarkationPoint); from loadPassenger() (no need since trip number generates it na, says from the QnA pdf)
+- fixed loadPassenger() function (it works well now)
+//-----------------------------------------------------------------------------------//
 
+Notes from the gdocs QnA (that might be helpful):
 
-Schedule:
-1. Finish Arrows Express Personnel Features after HOE#2
-2. Finish Feature for both types and fixing of other features on the 3rd week (can do bonus feature if there's extra time)
-3. Do some finishing touches, testing, debugging, adding comments, and making of the test script on the 4th and final week
+Q7: If a passenger is moved over to the next shuttle, is it to the next trip number (Ex. AE101 to AE102) or to the next shuttle with the same route (Ex. AE101 to AE103)?
+A7: Yes. They are moved to the NEXT shuttle after the one they were removed from regardless of their preferred drop-off point. Refer to Q26 for drop-off points for moved passengers.
+
+Q16: For moving passengers in the event the shuttle is full and a higher priority wants to move, do we start from the 13th seat and go down the list until we find a lower priority 
+or start from seat 1 and move up?
+A16: Last in, first out. So if the last passenger was a lower priority, he/she is removed to accommodate the higher priority passenger.
+
+Q19: Since it says that if the last trip is full and there are still passengers, wherein AE109 for (Manila to Laguna) and A160(Laguna to Manila) are the last shuttles of the day, 
+does it mean whichever bus gets full first will have the special shuttle bus, but not both? (For example, AE109 is full but there are still passengers, then a special shuttle will 
+be deployed here, even if AE160 is also full and there are still passengers)
+A19: There will always be 1 SPECIAL shuttle for each campus. (1 for Manila and 1 for Laguna)
+
+Q26: What happens if a passenger’s drop-off point is not part of a shuttle’s route when they are moved?
+A26: It defaults to the other campus. Eg. If they boarded in Laguna, they get dropped off at the Manila campus (last drop-off point which is DLSU Manila South Gate).
+
+Q41: Question po for the last trips (like AE109) if AE109 is full and an incoming passenger picks that trip number, do we first check if the incoming passenger has a higher priority than any of the passengers in AE109 or do we immediately move the incoming passenger to the special shuttle po?
+A41: Yes. The priority number exists for a reason. If that passenger’s priority is high and a lower priority passenger is in the full shuttle, the lower one gets moved to the next shuttle.
+
+Q48: Sir just to clarify for the loading recent trip file, would we display the previous day file or the current running program’s data?
+A49: Load recent trip is just a way to view old trip data. One scenario would to know if a certain student was on a previous trip for example. It will not and should not in anyway erase the current day’s data.
+
+Q55: Can a passenger choose to be assigned to the special shuttle, or is it automatically assigned to a passenger when no more trips are available for the day?
+A55: No. The special shuttle is not a choice. It only becomes available when the last trip is full and the excess are automatically assigned to it.
+
+Q59: Since there are 2 special shuttles (1 for each embarkation point), how do we name them? Do we write them as SPECIAL1 or SPECIAL2 (so that there won’t be conflict when trying to access the contents of the special shuttles) or any naming convention as long as it separates them? Or do we just give them the same name?
+A59: SPECIAL_L (Laguna) and SPECIAL_M(Manila)
 */
 
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h> //for system("cls");
 #include <conio.h> //for getch();
-#include <time.h> //for date for name of file
 
 #define MAX_PASSENGERS 13
 #define MAX_TRIPS 20
 
 typedef char String5[6];
 typedef char String8[9];
-typedef char String50[51];
+typedef char String100[101];
 
 typedef struct {
-    String50 fName;
+    String100 laName;
+    String100 fName;
     char mIni;
-    String50 laName;
 } fullName;
 
 struct embarkationCard {
@@ -66,7 +100,6 @@ struct embarkationCard {
     fullName name;
     int idNum;
     int dropoffNum;
-    String50 embarkationPoint;
 };
 
 int displayDropOffPoint4() {
@@ -178,15 +211,15 @@ int idNoEntry() {
         readEntry = scanf("%d", &idNo);
         getchar();
 
-        if(readEntry != 1 || idNo < 10000000 || idNo > 99999999)
+        if(readEntry != 1)
             printf("Invalid ID Number, Please Try Again: ");
 
-    } while(readEntry != 1 || idNo < 10000000 || idNo > 99999999);
+    } while(readEntry != 1);
 
     return idNo;
 }
 
-char nameEntry(String50 lName, String50 fName1, String50 fName2) {
+char nameEntry(String100 lName, String100 fName1, String100 fName2) {
     int readEntry;
     char midIni;
     
@@ -267,9 +300,77 @@ int searchTripNumber(String5 tripNoEntry, String5 tripNo[], int size) {
      return -1;
 }
 
-void embarkationCardEntry(String5 tripNoEntry, String5 tripNo[], int *priorityNo, String50 lName, String50 fName1, String50 fName2, char *midIni, int *idNo, int *dropoffPoint) {
+void embarkationandDropOff(String5 tripNoEntry, String5 tripNo[], String100 embarkationPoint[][MAX_PASSENGERS], int *dropoffPoint, String100 dropOff[][MAX_PASSENGERS]) {
+    int i;
+    int tripNumber = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
+
+    for (i = 0; i < MAX_PASSENGERS; i++){
+
+        if (tripNumber >= 0 && tripNumber <= 8) {
+            strcpy(embarkationPoint[tripNumber][i], "DLSU Manila Campus - South Gate Driveway");   
+
+            if(tripNumber % 2 == 0) {
+
+                if(*dropoffPoint == 1)
+                    strcpy(dropOff[tripNumber][i], "Mamplasan Toll Exit");
+                
+                else if(*dropoffPoint == 2)
+                    strcpy(dropOff[tripNumber][i], "Phase 5, San Jose Village");
+
+                else 
+                    strcpy(dropOff[tripNumber][i], "Milagros Del Rosario (MRR) Building - East Canopy");
+            }
+
+            else {
+
+                if(*dropoffPoint == 1)
+                    strcpy(dropOff[tripNumber][i], "Laguna Blvd. Guard House (across Paseo PHOENIX Gasoline Station)");
+
+                else 
+                    strcpy(dropOff[tripNumber][i], "Milagros Del Rosario (MRR) Building - East Canopy");
+            }
+
+        }
+                    
+        else {
+            strcpy(embarkationPoint[tripNumber][i], "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
+
+            if(tripNumber % 2 != 0) {
+
+                if(*dropoffPoint == 1)
+                    strcpy(dropOff[tripNumber][i], "College of St. Benilde (CSB) along Taft Avenue");
+                
+                else if(*dropoffPoint == 2)
+                    strcpy(dropOff[tripNumber][i], "Gate 4: Gokongwei Gate");
+
+                else if(*dropoffPoint == 3)
+                    strcpy(dropOff[tripNumber][i], "Gate 2: North Gate (HSSH)");
+
+                else 
+                    strcpy(dropOff[tripNumber][i], "Gate 1: South Gate (LS Building Entrance)");
+            }
+
+            else {
+                if(*dropoffPoint == 1)
+                    strcpy(dropOff[tripNumber][i], "Petron Gasoline Station along Gil Puyat Avenue");
+                
+                else if(*dropoffPoint == 2)
+                    strcpy(dropOff[tripNumber][i], "Gate 4: Gokongwei Gate");
+
+                else if(*dropoffPoint == 3)
+                    strcpy(dropOff[tripNumber][i], "Gate 2: North Gate (HSSH)");
+
+                else 
+                    strcpy(dropOff[tripNumber][i], "Gate 1: South Gate (LS Building Entrance)");
+            }
+        } 
+    }
+}
+
+void embarkationCardEntry(String5 tripNoEntry, String5 tripNo[], String100 embarkationPoint[][MAX_PASSENGERS], int *priorityNo, String100 lName, String100 fName1, String100 fName2, char *midIni, int *idNo, int *dropoffPoint, String100 dropOff[][MAX_PASSENGERS]) {
     int tripNumber;
     char confirmation;
+    String100 embarkation;
 
     tripNumber = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
 
@@ -329,10 +430,21 @@ void embarkationCardEntry(String5 tripNoEntry, String5 tripNo[], int *priorityNo
 
         strcat(fName1, fName2);
 
+        if (tripNumber >= 0 && tripNumber <= 8)
+            strcpy(embarkation, "DLSU Manila Campus - South Gate Driveway");
+        
+        
+        else
+            strcpy(embarkation, "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
+
+        embarkationandDropOff(tripNoEntry, tripNo, embarkationPoint, dropoffPoint, dropOff);
+
         printf("\nPlease Confirm if details are correct:\n\n");
-        printf("Priority Number: %d\n", *priorityNo);
-        printf("Name: %s %c. %s\n", fName1, *midIni, lName);
+        printf("Trip Number: %s\n", tripNoEntry);
+        printf("Embarkation Point: %s\n", embarkation);
+        printf("Name: %s, %s %c.\n", lName, fName1, *midIni);    
         printf("ID Number: %d\n", *idNo);
+        printf("Priority Number: %d\n", *priorityNo);
         printf("Drop-off Point: %d\n\n", *dropoffPoint);
         printf("Confirm? (y/n): ");
         do {
@@ -342,8 +454,6 @@ void embarkationCardEntry(String5 tripNoEntry, String5 tripNo[], int *priorityNo
                 printf("Invalid Input, Please Try Again: ");
 
         } while(confirmation != 'n' && confirmation != 'N' && confirmation != 'y' && confirmation != 'Y');
-
-        system("cls");
         
     } while(confirmation != 'y' && confirmation != 'Y');
 }
@@ -364,7 +474,7 @@ int tripNumberEntry(String5 tripNoEntry, String5 tripNo[]) {
     return searchResult;
 }
 
-void displayTripNumber(String5 tripNo[], String8 fixedTime[], int size, String50 fixedRoute[]) {
+void displayTripNumber(String5 tripNo[], String8 fixedTime[], int size, String100 fixedRoute[]) {
     int i;
 
     printf("------------------------------------------------------------------------|\n");
@@ -580,57 +690,90 @@ void viewPassengerInfo(struct embarkationCard trip[], String5 tripNoEntry){
     getch();
 }
 
-void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String50 embarkationPoint, int *priorityNo, String50 lName, String50 fName1, String50 fName2, char *midIni, int *idNo, int *dropoffPoint){
+int apmValidEntry(String5 tripNoEntry, String5 tripNo[]) {
+    int searchresult;
+
+    printf("Enter Trip Number (Case Sensitive): ");
+    do {
+        scanf("%s", tripNoEntry);
+        searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
+
+        if (searchresult == -1) 
+            printf("Invalid trip number. Please try again: ");
+
+    } while(searchresult == -1);
+
+    return searchresult;
+}
+
+void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String100 embarkationPoint[][MAX_PASSENGERS], int *priorityNo, String100 lName, String100 fName1, String100 fName2, char *midIni, int *idNo, int *dropoffPoint, String100 dropOff[][MAX_PASSENGERS]){
 	
     int searchresult;
     int i;	
     String5 tripNoEntry;
     int found = 0; 
+    String100 embarkation;
     
 	FILE *trip;
     trip = fopen("load.txt", "r");
 
-    if (trip == NULL){
-        printf("Error opening file!\n");
-    } 
-    
+    if (trip == NULL)
+        printf("\nError opening file! Please make a text file with a filename \"load.txt\" to manually input passengers\n\n");
+     
 	else{
 		
         fscanf(trip, "%s", tripNoEntry);  
-        fscanf(trip, " %[^\n]s", embarkationPoint);  
-        fscanf(trip, "%s %s %c. %s", fName1, fName2, midIni, lName);  
+        fscanf(trip, "%s", lName);
+        fscanf(trip, "%s", fName1);  
+        fscanf(trip, " %c", midIni);  
         fscanf(trip, "%d", idNo);     
         fscanf(trip, "%d", priorityNo);  
         fscanf(trip, "%d", dropoffPoint); 
 
         fclose(trip);
-    
-    	strcat(fName1, " ");
-      	strcat(fName1, fName2);
-       
+
+        embarkationandDropOff(tripNoEntry, tripNo, embarkationPoint, dropoffPoint, dropOff);
+     
         searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
         if (searchresult == -1){
             printf("Invalid trip number!\n");
         } 
 		
 		else{
+
+        if (searchresult >= 0 && searchresult <= 8)
+            strcpy(embarkation, "DLSU Manila Campus - South Gate Driveway");
+        
+        
+        else
+            strcpy(embarkation, "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
+
+        printf("\nManual Passenger Loading Details:\n\n");
+        printf("Trip Number: %s\n", tripNoEntry);
+        printf("Embarkation Point: %s\n", embarkation);
+        printf("Name: %s, %s %c.\n", lName, fName1, *midIni);    
+        printf("ID Number: %d\n", *idNo);
+        printf("Priority Number: %d\n", *priorityNo);
+        printf("Drop-off Point: %d\n\n", *dropoffPoint);
+        
             for (i = 0; i < MAX_PASSENGERS; i++){
                 if (trips[searchresult][i].idNum == 0 && found == 0){ 
-                    trips[searchresult][i].priorityNum = *priorityNo;
+                    strcpy(trips[searchresult][i].name.laName, lName);
                     strcpy(trips[searchresult][i].name.fName, fName1);
                     trips[searchresult][i].name.mIni = *midIni;
-                    strcpy(trips[searchresult][i].name.laName, lName);
                     trips[searchresult][i].idNum = *idNo;
+                    trips[searchresult][i].priorityNum = *priorityNo;
                     trips[searchresult][i].dropoffNum = *dropoffPoint;
                     
-                    if (searchresult >= 0 && searchresult <= 8){
-                        strcpy(trips[searchresult][i].embarkationPoint, "DLSU Manila Campus - South Gate Driveway");
-					}
+                    // if (searchresult >= 0 && searchresult <= 8){
+                    //     strcpy(embarkationPoint[searchresult][i], "DLSU Manila Campus - South Gate Driveway");
+					// }
 					
-					else{
-						strcpy(trips[searchresult][i].embarkationPoint, "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
-                    }
+					// else{
+					// 	strcpy(embarkationPoint[searchresult][i], "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
+                    // }
                     found = 1; 
+                    printf("Load Passenger Complete!\n\n");
                 }
             }
 
@@ -639,11 +782,11 @@ void loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripN
             }
         }
     }
+    printf("Press any key to return to Main Menu . . . ");
+    getch();
 }
 
-
-
-void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String50 lName) {
+void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String100 lName) {
    
     int found = 0;
     int i; 
@@ -671,104 +814,70 @@ void searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], String5 tri
     getch(); 
 }
 
-void saveData(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[]){
+void saveData(struct embarkationCard trips[][MAX_PASSENGERS], String5 tripNo[], String100 embarkationPoint[][MAX_PASSENGERS], String100 dropOff[][MAX_PASSENGERS]){
 	
 	FILE *trip;
 
-    // initializing elements for file name----------------------------------------------------------------/
+    int readEntry;
+    int day, month;
+	int d1, d2, m1, m2;
+	char c1, c2, c3, c4;
+    char nameofFile[20] = "Trip-dd-mm-2025.txt";
 
-    char nameofFile[20];
+    printf("\nEnter Day (1-31): ");
+    do {
+        readEntry = scanf("%d", &day);
+        getchar();
+
+        if(readEntry != 1 || day > 31 || day < 1)
+            printf("Invalid Day No., Please Try Again: ");
+
+    }while(readEntry != 1 || day > 31 || day < 1);
+
+    printf("Enter Month (1-12): ");
+    do {
+        readEntry = scanf("%d", &month);
+        getchar();
+
+        if(readEntry != 1 || month > 12 || month < 1)
+            printf("Invalid Month No., Please Try Again: ");
+
+    }while(readEntry != 1 || month > 12 || month < 1);
     
-    time_t t = time(NULL);
-    struct tm *date = localtime(&t);  // from <time.h>
-
-	int day, month, year;
-	int d1, d2, m1, m2, y1, y2, y3, y4;
-	char c1, c2, c3, c4, c5, c6, c7, c8;
-
-    day = date->tm_mday;
-	month = date->tm_mon + 1;       // assigning variables to date, month and year
-	year = date->tm_year + 1900;
-    //----------------------------------------------------------------------------------------------------/
     d1 = day / 10;
-	d2 = day % 10;
-
+	d2 = day % 10;              // extracting each digit
 	m1 = month / 10;
-	m2 = month % 10;                // extracting each digit
-
-	y1 = year / 1000;
-	y2 = year / 100 % 10;
-	y3 = year / 10 % 100;
-	y4 = year % 10;
+	m2 = month % 10;                
     //----------------------------------------------------------------------------------------------------/
     c1 = d1 + 48;
-	c2 = d2 + 48;
+	c2 = d2 + 48;               // converting each digit into char
 	c3 = m1 + 48;
-	c4 = m2 + 48;                   // converting each digit into char
-	c5 = y1 + 48;
-	c6 = y2 + 48;
-	c7 = y3 + 48;
-	c8 = y4 + 48;
+	c4 = m2 + 48;                   
     //----------------------------------------------------------------------------------------------------/
-    nameofFile[0] = 'T';
-	nameofFile[1] = 'r';
-	nameofFile[2] = 'i';
-	nameofFile[3] = 'p';
-	nameofFile[4] = '-';
 	nameofFile[5] = c1;
-	nameofFile[6] = c2;
-	nameofFile[7] = '-';
+	nameofFile[6] = c2;         //assigning each character to array nameofFile
 	nameofFile[8] = c3;
 	nameofFile[9] = c4;
-	nameofFile[10] = '-';              //assigning each character to array nameofFile
-	nameofFile[11] = c5;
-	nameofFile[12] = c6;
-	nameofFile[13] = c7;
-	nameofFile[14] = c8;
-	nameofFile[15] = '.';
-	nameofFile[16] = 't';
-	nameofFile[17] = 'x';
-	nameofFile[18] = 't';
-	nameofFile[19] = '\0';
     //----------------------------------------------------------------------------------------------------/
 
 	int i, j;
 
-    trip = fopen(nameofFile, "w");
+    trip = fopen(nameofFile, "a");
 
  	for (i = 0; i < MAX_TRIPS; i++){
         for (j = 0; j < MAX_PASSENGERS; j++){
             if (trips[i][j].idNum != 0){ 
-                fprintf(trip, "%s\n", tripNo[i]); 
-                fprintf(trip, "%s\n", trips[i][j].embarkationPoint); 
-                fprintf(trip, "%s %c. %s\n", trips[i][j].name.fName, trips[i][j].name.mIni, trips[i][j].name.laName); 
-                fprintf(trip, "%d\n", trips[i][j].idNum); 
-                fprintf(trip, "%d\n", trips[i][j].priorityNum); 
-                fprintf(trip, "%d\n\n", trips[i][j].dropoffNum); 
+                fprintf(trip, "Trip Number: %s\n", tripNo[i]); 
+                fprintf(trip, "Embarkation Point: %s\n", embarkationPoint[i][j]); 
+                fprintf(trip, "Name: %s, %s %c.\n", trips[i][j].name.laName, trips[i][j].name.fName, trips[i][j].name.mIni); // new entries in fprintf srting
+                fprintf(trip, "ID Number: %d\n", trips[i][j].idNum); 
+                fprintf(trip, "Priority Number: %d\n", trips[i][j].priorityNum); 
+                fprintf(trip, "Drop-off Point: %d - %s\n\n", trips[i][j].dropoffNum, dropOff[i][j]); 
             }
         }
     }
 
     fclose(trip);
-}
-
-
-
-
-int apmValidEntry(String5 tripNoEntry, String5 tripNo[]) {
-    int searchresult;
-
-    printf("Enter Trip Number (Case Sensitive): ");
-    do {
-        scanf("%s", tripNoEntry);
-        searchresult = searchTripNumber(tripNoEntry, tripNo, MAX_TRIPS);
-
-        if (searchresult == -1) 
-            printf("Invalid trip number. Please try again: ");
-
-    } while(searchresult == -1);
-
-    return searchresult;
 }
 
 int main() {
@@ -785,16 +894,17 @@ int main() {
                              "03:30 pm", "05:00 pm", "06:15 pm", "05:30 am", "05:45 am", "07:00 am", 
                              "07:30 am", "09:00 am", "11:00 am", "01:00 pm", "02:30 pm", "03:30 pm", 
                              "05:00 pm", "06:15 pm"};
-    String50 fixedRoute[2] = {"Manila to Laguna", "Laguna to Manila"};
+    String100 fixedRoute[2] = {"Manila to Laguna", "Laguna to Manila"};
+
 
     String5 tripNoEntry;
-
-    int priorityNo;
-    String50 lName, fName1, fName2;
+    String100 embarkationPoint[MAX_TRIPS][MAX_PASSENGERS] = {{{0}}};; 
+    String100 lName, fName1, fName2;
     char midIni;
     int idNo;
+    int priorityNo;
     int dropoffPoint;
-    String50 embarkationPt;
+    String100 dropOff[MAX_TRIPS][MAX_PASSENGERS] = {{{0}}};; 
 	
     struct embarkationCard trips[MAX_TRIPS][MAX_PASSENGERS] = {{{0}}};
 
@@ -815,37 +925,30 @@ int main() {
                 printf("\n");
 
                 searchresult = tripNumberEntry(tripNoEntry, tripNo);
-                system("cls");
 
-                printf("\nYou have chosen the trip %s, ETD: %s, Route: ", tripNo[searchresult], fixedTime[searchresult]); 
+                printf("\n=========================================================================\n\n");
+
+                printf("You have chosen the trip %s, ETD: %s, Route: ", tripNo[searchresult], fixedTime[searchresult]); 
                        
                     if (searchresult < 9)
                         printf("%s\n", fixedRoute[0]);
 
                 	else 
                         printf("%s\n", fixedRoute[1]);
-                    
-                printf("\n=========================================================================\n\n");
 
-                embarkationCardEntry(tripNoEntry, tripNo, &priorityNo, lName, fName1, fName2, &midIni, &idNo, &dropoffPoint);
+                embarkationCardEntry(tripNoEntry, tripNo, embarkationPoint, &priorityNo, lName, fName1, fName2, &midIni, &idNo, &dropoffPoint, dropOff);
 
                 int i; 
 				int stored = 0;
                 for (i = 0; i < MAX_PASSENGERS; i++) {
                     if (trips[searchresult][i].idNum == 0 && stored == 0) {  
                         trips[searchresult][i].priorityNum = priorityNo;
+                        strcpy(trips[searchresult][i].name.laName, lName); 
                         strcpy(trips[searchresult][i].name.fName, fName1);
                         trips[searchresult][i].name.mIni = midIni;
-                        strcpy(trips[searchresult][i].name.laName, lName);
                         trips[searchresult][i].idNum = idNo;
                         trips[searchresult][i].dropoffNum = dropoffPoint;
                         
-                        if (searchresult >= 0 && searchresult <= 8){
-                        	strcpy(trips[searchresult][i].embarkationPoint, "DLSU Manila Campus - South Gate Driveway");
-						}
-						else {
-							strcpy(trips[searchresult][i].embarkationPoint, "DLSU Laguna Campus - Milagros Del Rosario (MRR) Building - East Canopy");
-                    	}
                         stored = 1;        
                     }
                 }
@@ -862,23 +965,27 @@ int main() {
                     system("cls");
                     searchresult = apmValidEntry(tripNoEntry, tripNo);
                     viewPassengerCount(trips[searchresult], tripNoEntry);
+                    system("cls");
                     break;
 
                 case 2:
                     system("cls");
                     searchresult = apmValidEntry(tripNoEntry, tripNo);
                     viewDropoffPoint(trips, tripNoEntry, searchresult);
+                    system("cls");
                     break;
 
                 case 3: 
                     system("cls");
                     searchresult = apmValidEntry(tripNoEntry, tripNo);
                     viewPassengerInfo(trips[searchresult], tripNoEntry);
+                    system("cls");
                     break;
 
                 case 4:
                     system("cls");
-                    loadPassenger(trips, tripNo, embarkationPt, &priorityNo, lName, fName1, fName2, &midIni, &idNo, &dropoffPoint);
+                    loadPassenger(trips, tripNo, embarkationPoint, &priorityNo, lName, fName1, fName2, &midIni, &idNo, &dropoffPoint, dropOff);
+                    system("cls");
                     break;
 
                 case 5:
@@ -886,23 +993,23 @@ int main() {
                 	printf("Search Passenger by Last Name: ");
                 	scanf("%s", lName);
                     searchPassenger(trips, tripNo, lName);
+                    system("cls");
                     break;
 
                 case 6:
                     printf("Load Recent Trip File\n");
+                    system("cls");
                     break;
 
                 case 7:
-                   	printf("Exiting Program and Saving to Text File...\n");
-                	saveData(trips, tripNo);
                   	terminated = 1; 
-                 	break; 
-
             }
-            system("cls");
         }
     } while (mmchoice != 3 && !terminated);
 
+    saveData(trips, tripNo, embarkationPoint, dropOff);
+    printf("\nExiting Program and Saving to Text File, press any key to continue. . .\n");
+    getch();
     printf("\nThank you for using the Arrows Express Line Embarkation System!\n");
 
     return 0;
