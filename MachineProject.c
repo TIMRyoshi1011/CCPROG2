@@ -889,6 +889,12 @@ displayMainMenu()
     return choice;
 }
 
+/* This function displays a table that shows the passenger count
+@param trip[] - the structure where all trip data (trip number and passenger number) are stored
+@param tripNoEntry - the string containing the trip number
+@return nothing
+Pre-condition: this function will only be called if the user inputs 1 from the arrows personnel menu 
+*/
 void 
 viewPassengerCount(struct embarkationCard trip[], 
                     String5 tripNoEntry) 
@@ -936,6 +942,13 @@ viewPassengerCount(struct embarkationCard trip[],
     getch(); 
 }
 
+/* This function allows the user to view the drop off points of passengers after typing a trip number
+@param trip[] - the structure where all trip data (trip number and passenger number) are stored
+@param tripNoEntry - the string containing the trip number
+@param searchresult - the index of the trip number
+@return nothing
+Pre-condition: this function will only be called if the user inputs 2 from the arrows personnel menu 
+*/
 void 
 viewDropoffPoint(struct embarkationCard trips[][MAX_PASSENGERS], 
                 String5 tripNoEntry, 
@@ -986,6 +999,12 @@ viewDropoffPoint(struct embarkationCard trips[][MAX_PASSENGERS],
     getch(); 
 }
 
+/* This function allows the user to view the information of passengers after typing a trip number. It shows the name, id number, priority number
+@param trip[] - the structure where all trip data (trip number and passenger number) are stored
+@param tripNoEntry - the string containing the trip number
+@return nothing
+Pre-condition: this function will only be called if the user inputs 3 from the arrows personnel menu 
+*/
 void 
 viewPassengerInfo(struct embarkationCard trip[], 
                 String5 tripNoEntry)
@@ -1058,6 +1077,20 @@ apmValidEntry(String5 tripNoEntry,
     return searchresult;
 }
 
+/* This function allows the user to load a passenger using information from a text file
+@param trips[][MAX_PASSENGERS] - the structure where all trip data (trip number and passenger number) are stored
+@param tripNo[] - the string containing the trip number
+@param embarkartionPoint[][MAX_PASSENGERS] - the embarkation point that depends on the trip number picked
+@param *priorityNo - the priority number of the passenger
+@param lName - the last name of the passenger
+@param fName1 - the first name of the passenger
+@param *midIni - the middle initial of the passenger
+@param *idNo - the ID number of the passenger
+@param *dropoffPoint - the drop off point number of the passenger
+@param dropOff[][MAX_PASSENGERS] - the drop off point string of the passenger
+@return nothing
+Pre-condition: this function will only be called if the user inputs 4 from the arrows personnel menu 
+*/
 void 
 loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS], 
             String5 tripNo[], 
@@ -1171,6 +1204,14 @@ loadPassenger(struct embarkationCard trips[][MAX_PASSENGERS],
     getch();
 }
 
+/* This function allows the user to search a passenger by their last name. It then displays a passenger name if there are any,
+and displays a message if there are none found
+@param trips[][MAX_PASSENGERS] - the structure where all trip data (trip number and passenger number) are stored
+@param tripNo[] - the string containing the trip number
+@param lName- the last name of the passenger
+@return nothing
+Pre-condition: this function will only be called if the user inputs 5 from the arrows personnel menu 
+*/
 void 
 searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS], 
                 String5 tripNo[], 
@@ -1201,7 +1242,20 @@ searchPassenger(struct embarkationCard trips[][MAX_PASSENGERS],
     printf("Search Passenger Complete, press any key to return to Main Menu . . . ");
     getch(); 
 }
-
+/* This function allows the user to view a recent trip file after inputting the month and day of the text file that is saved
+@param trips[][MAX_PASSENGERS] - the structure where all trip data (trip number and passenger number) are stored
+@param tripNo[] - the string containing the trip number
+@param embarkartionPoint[][MAX_PASSENGERS] - the embarkation point that depends on the trip number picked
+@param *priorityNo - the priority number of the passenger
+@param lName - the last name of the passenger
+@param fName1 - the first name of the passenger
+@param *midIni - the middle initial of the passenger
+@param *idNo - the ID number of the passenger
+@param *dropoffPoint - the drop off point number of the passenger
+@param dropOff[][MAX_PASSENGERS] - the drop off point string of the passenger
+@return nothing
+Pre-condition: this function will only be called if the user inputs 6 from the arrows personnel menu 
+*/
 void 
 viewRecentTripFile(struct embarkationCard trips[][MAX_PASSENGERS], 
                     String5 tripNo[], 
